@@ -45,11 +45,13 @@ dependencies {
     // Templates
     implementation(libs.bundles.kotlin.core)
     implementation(libs.bundles.androidx.all)
+    implementation(libs.bundles.coil)
     // Compose
     implementation(libs.bundles.compose.core)
     implementation(libs.bundles.compose.foundation)
     implementation(libs.bundles.compose.material.all)
     implementation(libs.bundles.compose.accompanist.all)
+    implementation(libs.bundles.compose.ui)
 }
 
 tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile::class).all {
