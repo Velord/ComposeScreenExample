@@ -12,8 +12,6 @@ android {
 
     defaultConfig {
         minSdk = libs.versions.minApi.get().toInt()
-
-        consumerProguardFiles("consumer-rules.pro")
     }
 
     buildTypes {
