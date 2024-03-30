@@ -35,10 +35,10 @@ android {
 
 dependencies {
     // Modules
-    implementation(project(":resource"))
     implementation(project(":util"))
     implementation(project(":model"))
-    implementation(project(":sharedviewmodel"))
+    implementation(project(":data:resource"))
+    implementation(project(":ui:sharedviewmodel"))
     // Templates
     implementation(libs.bundles.kotlin.core)
     implementation(libs.bundles.androidx.module)
