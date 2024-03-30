@@ -32,6 +32,7 @@ dependencies {
     implementation(project(":util"))
     implementation(project(":domain:usecase-setting"))
     implementation(project(":data:datastore"))
+    implementation(project(":data:appstate"))
     // Templates
 
     // DI
