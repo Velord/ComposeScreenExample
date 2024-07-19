@@ -37,6 +37,7 @@ dependencies {
     implementation(project(":core:core-resource"))
     implementation(project(":core:core-ui"))
     implementation(project(":ui:sharedviewmodel"))
+    implementation(project(":domain:usecase-movie"))
     // Templates
     implementation(libs.bundles.kotlin.module)
     implementation(libs.bundles.androidx.module)
