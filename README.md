@@ -65,9 +65,9 @@ the version catalog remains the source of truth.
 
 Requirements:
 
-- JDK 24.
+- A JDK matching `jvmTarget` in the version catalog.
 - An Android Studio version compatible with the configured Android Gradle Plugin.
-- An Android SDK matching `targetApi` in the version catalog.
+- An Android SDK matching `compileApi` and `compileApiMinor` in the version catalog.
 
 Use the checked-in Gradle wrapper:
 

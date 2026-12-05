@@ -2,7 +2,9 @@ package com.velord.buildlogic.plugin
 
 import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryExtension
 import com.velord.buildlogic.util.applyPlugin
-import com.velord.buildlogic.util.versionInt
+import com.velord.buildlogic.util.configureCompileSdk
+import com.velord.buildlogic.util.jvmTarget
+import com.velord.buildlogic.util.minApi
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.plugins.ExtensionAware
@@ -20,7 +22,7 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
                 exclude(mapOf("group" to "androidx.compose.ui"))
             }
 
-            val targetJvmVersion = versionInt("jvmTarget")
+            val targetJvmVersion = target.jvmTarget
 
             extensions.configure<KotlinMultiplatformExtension> {
                 jvm("desktop")
@@ -31,8 +33,8 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
                 ext.configure<KotlinMultiplatformAndroidLibraryExtension>(
                     "androidLibrary"
                 ) {
-                    compileSdk = versionInt("targetApi")
-                    minSdk = versionInt("minApi")
+                    compileSdk { target.configureCompileSdk(this) }
+                    minSdk = target.minApi
                 }
             }
         }

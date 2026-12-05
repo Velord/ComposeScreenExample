@@ -2,9 +2,10 @@ package com.velord.buildlogic.plugin.android
 
 import com.android.build.api.dsl.ApplicationExtension
 import com.velord.buildlogic.util.applyPlugin
+import com.velord.buildlogic.util.configureCompileSdk
 import com.velord.buildlogic.util.implementationBundle
-import com.velord.buildlogic.util.versionInt
-import org.gradle.api.JavaVersion
+import com.velord.buildlogic.util.javaVersion
+import com.velord.buildlogic.util.minApi
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
@@ -16,15 +17,15 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         implementationBundle("logging-kmp")
 
         extensions.configure<ApplicationExtension> {
-            compileSdk = versionInt("targetApi")
+            compileSdk { target.configureCompileSdk(this) }
 
             defaultConfig {
-                minSdk = versionInt("minApi")
+                minSdk = target.minApi
             }
 
             compileOptions {
-                sourceCompatibility = JavaVersion.VERSION_21
-                targetCompatibility = JavaVersion.VERSION_21
+                sourceCompatibility = target.javaVersion
+                targetCompatibility = target.javaVersion
             }
 
             lint {
