@@ -12,7 +12,7 @@ data class AppHapticAppearance(val navigationSelection: HapticFeedbackType) {
 
     companion object {
         val DEFAULT = AppHapticAppearance(
-            navigationSelection = HapticFeedbackType.SegmentTick
+            navigationSelection = HapticFeedbackType.ContextClick
         )
     }
 }
