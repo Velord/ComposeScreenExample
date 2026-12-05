@@ -5,6 +5,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import com.velord.core.ui.compose.shape.CutShapes
 import com.velord.core.ui.compose.shape.RoundedShapes
 import com.velord.core.ui.compose.shape.SquareShapes
@@ -64,12 +65,15 @@ fun MainTheme(
         dynamicColor = dynamicColor,
     )
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        shapes = shapeStyle.toShapes(),
-        typography = MainTypography,
-        content = content,
-    )
+    val appearance = AppAppearance.fromColorScheme(colorScheme)
+    CompositionLocalProvider(LocalAppAppearance provides appearance) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            shapes = shapeStyle.toShapes(),
+            typography = MainTypography,
+            content = content,
+        )
+    }
 }
 
 @Composable

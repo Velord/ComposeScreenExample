@@ -13,10 +13,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import com.velord.core.resource.stringResource
 import com.velord.core.ui.compose.component.AnimatableLabeledIcon
 import com.velord.core.ui.compose.preview.PreviewCombined
+import com.velord.core.ui.compose.theme.appAppearance
 import com.velord.ui.feature.bottomnavigation.navigation.BottomNavigationItem
 
 @Composable
@@ -49,14 +51,16 @@ internal fun BottomBar(
     modifier: Modifier = Modifier,
     onClick: (BottomNavigationItem) -> Unit,
 ) {
+    val appearance = MaterialTheme.appAppearance
+    val hapticFeedback = LocalHapticFeedback.current
     NavigationBar(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
     ) {
         navigationItemRoster.forEach { item ->
             val isSelected = selectedItem == item
-            val activeColor = Color(0xFFA87BF7)
-            val inactiveColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+            val activeColor = appearance.palette.selectedNavigationColor
+            val inactiveColor = appearance.palette.unselectedNavigationColor
             val tabColor = if (isSelected) activeColor else inactiveColor
             val glowColor = activeColor.takeIf { isSelected }
             val painter = rememberVectorPainter(image = item.icon)
@@ -64,7 +68,11 @@ internal fun BottomBar(
 
             NavigationBarItem(
                 selected = isSelected,
-                onClick = { onClick(item) },
+                onClick = {
+                    onClick(item)
+                    val feedback = appearance.haptic.navigationSelectionFor(isSelected)
+                    feedback?.let(hapticFeedback::performHapticFeedback)
+                },
                 label = {},
                 icon = {
                     AnimatableLabeledIcon(
