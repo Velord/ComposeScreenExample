@@ -7,6 +7,18 @@
 ComposeScreenExample develops and compares navigation engines, shared Compose UI patterns,
 platform integrations, and multiplatform boundaries in one multi-module codebase.
 
+## License and AI Usage Restrictions
+
+This repository is distributed under the [Strict No-AI Software License](LICENSE.md).
+
+Commercial and non-commercial use are permitted, subject to the license restrictions.
+
+All artificial intelligence and machine learning usage is expressly prohibited, including model training, inference, AI-assisted development, code review, dataset collection, and processing by local or cloud-based AI systems.
+
+All text and data mining rights are expressly reserved. The copyright holder expressly withholds consent to AI-related usage by hosting providers, including GitHub, Microsoft, and their affiliates.
+
+Any AI-related usage requires separate written authorization from the copyright holder.
+
 ## Architecture
 
 Single Activity — Multi Module — Multiple Backstack — MVVM(UiState + UiAction) —
@@ -65,9 +77,9 @@ the version catalog remains the source of truth.
 
 Requirements:
 
-- JDK 24.
+- A JDK matching `jvmTarget` in the version catalog.
 - An Android Studio version compatible with the configured Android Gradle Plugin.
-- An Android SDK matching `targetApi` in the version catalog.
+- An Android SDK matching `compileApi` and `compileApiMinor` in the version catalog.
 
 Use the checked-in Gradle wrapper:
 

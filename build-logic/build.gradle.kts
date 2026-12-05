@@ -2,9 +2,15 @@ plugins {
     `kotlin-dsl`
 }
 
+private val targetJvmVersion = libs.versions.jvmTarget.get().toInt()
+
 java {
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
+    sourceCompatibility = JavaVersion.toVersion(targetJvmVersion)
+    targetCompatibility = JavaVersion.toVersion(targetJvmVersion)
+}
+
+kotlin {
+    jvmToolchain(targetJvmVersion)
 }
 
 gradlePlugin {
