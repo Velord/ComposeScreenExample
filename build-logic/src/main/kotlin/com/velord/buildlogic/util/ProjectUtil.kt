@@ -1,6 +1,8 @@
 package com.velord.buildlogic.util
 
+import com.android.build.api.dsl.CompileSdkSpec
 import com.velord.buildlogic.model.ProjectModule
+import org.gradle.api.JavaVersion
 import org.gradle.api.Project
 import org.gradle.api.artifacts.VersionCatalog
 import org.gradle.api.artifacts.VersionCatalogsExtension
@@ -12,6 +14,20 @@ internal val Project.libs: VersionCatalog
 internal fun Project.version(name: String): String = libs.findVersion(name).get().requiredVersion
 
 internal fun Project.versionInt(name: String): Int = version(name).toInt()
+
+internal val Project.minApi: Int get() = versionInt("minApi")
+internal val Project.jvmTarget: Int get() = versionInt("jvmTarget")
+internal val Project.javaVersion: JavaVersion get() = JavaVersion.toVersion(jvmTarget)
+
+internal fun Project.configureCompileSdk(spec: CompileSdkSpec) {
+    val api = versionInt("compileApi")
+    val minor = versionInt("compileApiMinor")
+    with(spec) {
+        version = release(api) {
+            minorApiLevel = minor
+        }
+    }
+}
 
 internal fun Project.plugin(alias: String): PluginDependency = libs.findPlugin(alias).get().get()
 
