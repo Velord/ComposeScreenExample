@@ -93,3 +93,11 @@ If any provision of this License is determined to be invalid or unenforceable, t
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.
 
 IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM OR IN CONNECTION WITH THE SOFTWARE OR ITS USE, TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW.
+
+## 12. Reservation of Rights Regarding Prior Unauthorized Use
+
+Nothing in this License shall be interpreted as retroactive authorization, approval, ratification, or waiver of any previously unauthorized use of the Software.
+
+The copyright holder expressly reserves all rights to investigate, challenge, and pursue available legal remedies, including compensation, for unauthorized activities occurring before or after the publication of this License.
+
+Previously granted, legally enforceable permissions remain unaffected to the extent required by applicable law.
