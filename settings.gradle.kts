@@ -12,12 +12,12 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
-    id("com.autonomousapps.build-health") version "3.19.2"
-    id("org.jetbrains.kotlin.android") version "2.4.20" apply false
-    id("org.jetbrains.kotlin.jvm") version "2.4.20" apply false
-    id("org.jetbrains.kotlin.multiplatform") version "2.4.20" apply false
-    id("com.android.application") version "9.3.3" apply false
-    id("com.android.library") version "9.3.3" apply false
+    id("com.autonomousapps.build-health") version "3.21.0"
+    id("org.jetbrains.kotlin.android") version "2.5.0" apply false
+    id("org.jetbrains.kotlin.jvm") version "2.5.0" apply false
+    id("org.jetbrains.kotlin.multiplatform") version "2.5.0" apply false
+    id("com.android.application") version "9.5.3" apply false
+    id("com.android.library") version "9.5.3" apply false
 }
 
 dependencyResolutionManagement {
@@ -92,6 +92,7 @@ include(":ui:feature-demo")
 include(":ui:feature-demo-shape")
 include(":ui:feature-demo-modifier")
 include(":ui:feature-demo-morph")
+include(":ui:feature-demo-horizon")
 include(":ui:feature-demo-dialog")
 include(":ui:feature-flowsummator")
 include(":ui:feature-setting")

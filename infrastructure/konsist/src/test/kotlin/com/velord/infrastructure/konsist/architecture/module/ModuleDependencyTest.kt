@@ -1,6 +1,5 @@
 package com.velord.infrastructure.konsist.architecture.module
 
-import com.lemonappdev.konsist.api.Konsist
 import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
 import com.lemonappdev.konsist.api.declaration.KoFunctionDeclaration
 import com.lemonappdev.konsist.api.declaration.KoPropertyDeclaration
@@ -10,6 +9,7 @@ import com.lemonappdev.konsist.api.ext.koscope.declarationsOf
 import com.lemonappdev.konsist.api.provider.KoModuleProvider
 import com.lemonappdev.konsist.api.provider.KoReceiverTypeProvider
 import com.lemonappdev.konsist.api.provider.KoSourceSetProvider
+import com.velord.infrastructure.konsist.ActiveProjectSource
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -44,20 +44,24 @@ private val USE_CASE_CONSTRUCTOR_LAMBDA_REGEX = Regex("""\b[A-Za-z][A-Za-z0-9]*U
 private val USE_CASE_IMPORT_REGEX = Regex("""(?m)^import\s+com\.velord\.usecase\.""")
 private val USE_CASE_BINDING_REGEX = Regex("""single<\s*[A-Za-z0-9_]+UC\s*>""")
 private val DEPENDENCY_DECLARATION_REGEX = Regex(
-    """^\s*(?:implementation|api|ksp|compileOnly|runtimeOnly|coreLibraryDesugaring|testImplementation|desktopMainImplementation|androidMainImplementation|commonMainImplementation)\b""",
+    """^\s*(?:implementation|api|ksp|compileOnly|runtimeOnly|""" +
+        """coreLibraryDesugaring|testImplementation|desktopMainImplementation|""" +
+        """androidMainImplementation|commonMainImplementation)\b""",
 )
 private val SAME_TARGET_EXTENSION_DEBT_ROSTER = emptySet<String>()
 
 class ModuleDependencyTest {
 
     private val repoRoot = locateRepoRoot()
-    private val projectScope = Konsist.scopeFromProject()
+    private val projectScope = ActiveProjectSource.projectScope
+    private val projectFileRoster = ActiveProjectSource.fileRoster
 
     @Test
     fun `ui modules should not depend directly on data modules`() {
         val violationRoster = File(repoRoot, UI_FOLDER_NAME)
             .walkTopDown()
             .filter { file -> file.name == BUILD_FILE_NAME }
+            .filter { file -> ActiveProjectSource.containsBuildFile(file.path) }
             .flatMap { file ->
                 file.readLines().withIndex().mapNotNull { (lineIndex, line) ->
                     line.takeIf(::isDirectDataDependency)?.let {
@@ -80,10 +84,12 @@ class ModuleDependencyTest {
     fun `project owned types should not have extensions in their owning target`() {
         val functionViolationRoster = projectScope
             .declarationsOf<KoFunctionDeclaration>()
+            .filter { function -> ActiveProjectSource.containsSource(function.containingFile.path) }
             .filter { function -> function.hasSameModuleReceiver() }
             .map { function -> "${function.containingFile.name}:${function.name}" }
         val propertyViolationRoster = projectScope
             .declarationsOf<KoPropertyDeclaration>()
+            .filter { property -> ActiveProjectSource.containsSource(property.containingFile.path) }
             .filter { property -> property.hasSameModuleReceiver() }
             .map { property -> "${property.containingFile.name}:${property.name}" }
         val violationRoster = (functionViolationRoster + propertyViolationRoster).toSet()
@@ -107,7 +113,7 @@ class ModuleDependencyTest {
 
     @Test
     fun `kamera imports should use library prefixed aliases`() {
-        val violationRoster = projectScope.files.flatMap { file ->
+        val violationRoster = projectFileRoster.flatMap { file ->
             file.text.lines().withIndex().mapNotNull { (lineIndex, line) ->
                 val isKameraImport = line.startsWith(KAMERA_IMPORT_PREFIX)
                 val hasLibraryAlias = KAMERA_ALIAS_REGEX.containsMatchIn(line)
@@ -161,7 +167,7 @@ class ModuleDependencyTest {
 
     @Test
     fun `di modules should bind use cases to callable references`() {
-        val violationRoster = projectScope.files
+        val violationRoster = projectFileRoster
             .filter { file -> DI_MODULE_FILE_REGEX.matches(file.path) }
             .flatMap { file ->
                 file.text.lines().withIndex().mapNotNull { (lineIndex, line) ->
@@ -191,7 +197,7 @@ class ModuleDependencyTest {
 
     @Test
     fun `use case module should not construct app events`() {
-        val violationRoster = projectScope.files
+        val violationRoster = projectFileRoster
             .filter { file -> USE_CASE_MODULE_FILE_REGEX.matches(file.path) }
             .flatMap { file ->
                 file.text.lines().withIndex().mapNotNull { (lineIndex, line) ->
@@ -214,7 +220,7 @@ class ModuleDependencyTest {
 
     @Test
     fun `platform modules should not bind domain use cases`() {
-        val violationRoster = projectScope.files
+        val violationRoster = projectFileRoster
             .filter { file -> PLATFORM_MODULE_FILE_REGEX.matches(file.path) }
             .flatMap { file ->
                 val useCaseImportViolation = USE_CASE_IMPORT_REGEX.find(file.text)
@@ -240,8 +246,7 @@ class ModuleDependencyTest {
             .walkTopDown()
             .filter { file ->
                 file.name == BUILD_FILE_NAME &&
-                file.path.contains("${File.separator}build${File.separator}").not() &&
-                file != File(repoRoot, BUILD_FILE_NAME)
+                ActiveProjectSource.containsBuildFile(file.path)
             }
             .toList()
 
@@ -253,7 +258,9 @@ class ModuleDependencyTest {
 
             lines.forEachIndexed { index, line ->
                 val trimmed = line.trim()
-                if (trimmed.contains("dependencies {") || trimmed.contains("dependencies.apply {")) {
+                if (trimmed.contains("dependencies {") ||
+                    trimmed.contains("dependencies.apply {")
+                ) {
                     inDependenciesBlock = true
                     activeCommentFound = false
                     return@forEachIndexed
@@ -273,8 +280,16 @@ class ModuleDependencyTest {
 
                     if (trimmed.startsWith("//")) {
                         val commentTitle = trimmed.removePrefix("//").trim()
-                        if (commentTitle.endsWith("Plugins") || commentTitle.endsWith("Modules") || commentTitle.endsWith("Tools") || commentTitle.endsWith("Libraries") || commentTitle.endsWith("Dependencies")) {
-                            fileViolations.add("${file.relativeTo(repoRoot).path}:${index + 1} -> Plural section header name violation: '$trimmed' (use singular form)")
+                        if (commentTitle.endsWith("Plugins") ||
+                            commentTitle.endsWith("Modules") ||
+                            commentTitle.endsWith("Tools") ||
+                            commentTitle.endsWith("Libraries") ||
+                            commentTitle.endsWith("Dependencies")
+                        ) {
+                            val msg = "${file.relativeTo(repoRoot).path}:${index + 1} -> " +
+                                "Plural section header name violation: '$trimmed' " +
+                                    "(use singular form)"
+                            fileViolations.add(msg)
                         }
                         activeCommentFound = true
                         return@forEachIndexed
@@ -282,7 +297,8 @@ class ModuleDependencyTest {
 
                     if (DEPENDENCY_DECLARATION_REGEX.containsMatchIn(trimmed)) {
                         if (!activeCommentFound) {
-                            fileViolations.add("${file.relativeTo(repoRoot).path}:${index + 1} -> $trimmed")
+                            val msg = "${file.relativeTo(repoRoot).path}:${index + 1} -> $trimmed"
+                            fileViolations.add(msg)
                         }
                     }
                 }

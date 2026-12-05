@@ -1,7 +1,6 @@
 package com.velord.ui.feature.camerarecording.viewModel
 
 import com.velord.infrastructure.util.permission.PermissionGrantState
-import com.velord.model.camera.CameraRecordingState
 import com.velord.model.camera.CameraSessionWrapper
 import com.velord.model.camera.CameraState
 import com.velord.model.camera.CameraVideoAsset
@@ -22,7 +21,13 @@ data class CameraRecordingUiState(
     val lastVideoAsset: CameraVideoAsset?,
 ) {
     val isRecordingStarted: Boolean
-        get() = cameraState.recordingState != CameraRecordingState.Idle
+        get() = cameraState.recordingState.isIdle.not()
+
+    fun hasRequiredPermission(): Boolean {
+        val hasAudioRequiredPermission = isAudioEnabled.not() || permissionState.audio.isGranted
+
+        return permissionState.camera.isGranted && hasAudioRequiredPermission
+    }
 
     companion object {
         val DEFAULT = CameraRecordingUiState(
