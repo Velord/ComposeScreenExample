@@ -24,6 +24,22 @@ Any AI-related usage requires separate written authorization from the copyright 
 Single Activity — Multi Module — Multiple Backstack — MVVM(UiState + UiAction) —
 Clean Architecture/Redux(one app state)
 
+## Account and Billing demo
+
+Open Account & Billing from Demo with Nav3, Voyager, Navigation Compose or Compose Destinations.
+The Android demo shows the Firebase session and Google Play subscription status separately.
+Signing out of Google restores the guest session. The demo can open Play subscription management.
+The host app owns checkout and entitlement decisions.
+
+For Android, configure Firebase for this app and enable anonymous and Google authentication.
+Supply the Google OAuth web client ID with `firebase.googleWebClientId` and the subscription ID
+with `play.productId` in `local.properties`. Both default to empty. Without them the demo reports
+that Google sign-in or billing is unavailable. Desktop shows the platform limitations.
+The localized labels come from the bundled English and Spanish catalog and Firebase Remote Config.
+
+See the [Auth guide](data/auth/README.md) for guest and Google sessions and the
+[Billing guide](data/billing/README.md) for Play status, checkout and purchase recovery.
+
 ## Navigation
 
 Project uses navigation libs:

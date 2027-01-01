@@ -29,6 +29,8 @@ import com.velord.model.setting.AppShapeStyle
 import com.velord.model.setting.SpecialTheme
 import com.velord.ui.sharedviewmodel.ThemeUiAction
 
+private const val DISABLED_OPTION_ALPHA = 0.5f
+
 private val SpecialTheme.titleRes get() = when (this) {
     SpecialTheme.LIGHT -> AppString.theme_light
     SpecialTheme.DARK -> AppString.theme_dark
@@ -194,7 +196,7 @@ private fun ThemeOption(
                 onClick = onClick,
             )
             .padding(vertical = 4.dp)
-            .alpha(if (isEnabled) 1f else 0.5f),
+            .alpha(if (isEnabled) 1f else DISABLED_OPTION_ALPHA),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {

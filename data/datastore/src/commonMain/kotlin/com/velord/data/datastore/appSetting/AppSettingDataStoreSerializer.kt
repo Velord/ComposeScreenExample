@@ -13,7 +13,7 @@ object AppSettingDataStoreSerializer : OkioSerializer<AppSetting> {
 
     override suspend fun readFrom(source: BufferedSource): AppSetting = try {
         Json.decodeFromString(deserializer = AppSetting.serializer(), string = source.readUtf8())
-    } catch (exception: SerializationException) {
+    } catch (_: SerializationException) {
         defaultValue
     }
 

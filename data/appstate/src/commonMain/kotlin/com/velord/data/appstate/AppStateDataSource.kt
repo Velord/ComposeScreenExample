@@ -1,6 +1,7 @@
 package com.velord.data.appstate
 
 import com.velord.model.AppEvent
+import com.velord.model.auth.AuthState
 import com.velord.model.camera.CameraSessionWrapper
 import com.velord.model.camera.CameraState
 import com.velord.model.camera.CameraVideoAsset
@@ -23,6 +24,7 @@ interface AppStateDataSource {
     val cameraStateFlow: MutableStateFlow<CameraState>
     val lastCameraVideoAssetFlow: MutableStateFlow<CameraVideoAsset?>
     val localizationStateFlow: MutableStateFlow<LocalizationState>
+    val authStateFlow: MutableStateFlow<AuthState>
 }
 
 @Single(binds = [AppStateDataSource::class])
@@ -46,4 +48,6 @@ class AppStateDataSourceImpl : AppStateDataSource {
     override val lastCameraVideoAssetFlow = MutableStateFlow<CameraVideoAsset?>(null)
 
     override val localizationStateFlow = MutableStateFlow(LocalizationState.DEFAULT)
+
+    override val authStateFlow = MutableStateFlow<AuthState>(AuthState.Initializing)
 }

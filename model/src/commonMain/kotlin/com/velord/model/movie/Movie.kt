@@ -6,6 +6,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.char
+import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -17,7 +18,7 @@ private val cardFormat = LocalDateTime.Format {
     char(' ')
     monthName(MonthNames.ENGLISH_ABBREVIATED)
     char(' ')
-    dayOfMonth()
+    day()
 }
 
 private val dividerFormat = LocalDateTime.Format {
@@ -39,13 +40,15 @@ data class Movie(
 
     fun formattedDateForCard(tz: TimeZone): String = cardFormat.format(date.toLocalDateTime(tz))
 
-    fun formattedDateForDivider(tz: TimeZone): String = dividerFormat.format(date.toLocalDateTime(tz))
+    fun formattedDateForDivider(tz: TimeZone): String = dividerFormat.format(
+        date.toLocalDateTime(tz),
+    )
 
     fun isAnotherMonthOrYear(other: Instant?, tz: TimeZone): Boolean {
         if (other == null) return true
         val a = date.toLocalDateTime(tz)
         val b = other.toLocalDateTime(tz)
-        return a.monthNumber != b.monthNumber || a.year != b.year
+        return a.month.number != b.month.number || a.year != b.year
     }
 
     val imageUrl: String get() = if (imagePath.isNullOrEmpty()) {

@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import com.velord.core.resource.AppString
 import com.velord.core.resource.stringResource
 import com.velord.core.ui.compose.preview.PreviewCombined
@@ -16,15 +15,11 @@ import com.velord.ui.feature.camerarecording.viewModel.CameraRecordingUiState
 internal fun CameraVideoQualityChooser(
     uiState: CameraRecordingUiState,
     onVideoQualityChange: (CameraVideoQuality) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val expandedState = remember { mutableStateOf(false) }
     val label = stringResource(AppString.video_quality)
 
-    Box(
-        modifier = modifier,
-        contentAlignment = Alignment.Center,
-    ) {
+    Box(contentAlignment = Alignment.Center) {
         CameraVideoQualityTrigger(
             quality = uiState.videoQuality,
             isEnabled = uiState.isRecordingStarted.not(),

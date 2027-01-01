@@ -5,7 +5,6 @@ import com.velord.infrastructure.util.permission.PermissionGrantState
 import com.velord.model.ToastConfig
 import com.velord.model.ToastDuration
 import com.velord.model.camera.config.CameraAudioConfig
-import com.velord.model.camera.config.CameraLens
 import com.velord.model.camera.config.CameraRecordingConfig
 import com.velord.model.camera.config.CameraVideoQuality
 import com.velord.ui.feature.camerarecording.CameraRecordingNavigationEvent
@@ -156,11 +155,6 @@ class CameraRecordingVM(
             is CameraRecordingUiAction.UpdateAudioPermissionGrantState ->
                 onUpdateAudioPermissionGrantState(action.state)
         }
-    }
-
-    private fun CameraLens.next(): CameraLens = when (this) {
-        CameraLens.Front -> CameraLens.Back
-        CameraLens.Back -> CameraLens.Front
     }
 
     private fun observe() {

@@ -12,6 +12,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.velord.core.ui.compose.preview.PreviewCombined
 
+private val AUDIO_ENABLED_COLOR = Color(0xFFA87BF7)
+
 @Composable
 internal fun CameraAudioEnabledIndicator() {
     Box(
@@ -19,7 +21,7 @@ internal fun CameraAudioEnabledIndicator() {
             .padding(start = 8.dp)
             .size(8.dp)
             .clip(CircleShape)
-            .background(Color(0xFFA87BF7)),
+            .background(AUDIO_ENABLED_COLOR),
     )
 }
 

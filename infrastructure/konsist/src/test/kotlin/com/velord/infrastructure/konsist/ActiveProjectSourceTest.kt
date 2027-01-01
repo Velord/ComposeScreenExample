@@ -1,23 +1,19 @@
 package com.velord.infrastructure.konsist
 
-import com.velord.infrastructure.konsist.codestyle.locateRepoRoot
+import com.velord.infrastructure.konsist.ActiveProjectSource.repoRoot
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-private const val BUILD_FILE_NAME = "build.gradle.kts"
 private val INCLUDE_CALL_REGEX = Regex("""^\s*include\s*\(""")
-private val SKIPPED_DIRECTORY_NAMES = setOf(".git", ".gradle", ".idea", "build")
 
 class ActiveProjectSourceTest {
 
-    private val repoRoot = locateRepoRoot()
-
     @Test
     fun `every included module source and build file remains governed`() {
-        val includeCallCount = File(repoRoot, "settings.gradle.kts")
+        val includeCallCount = File(repoRoot, SETTINGS_FILE_NAME)
             .readLines()
             .count { line -> INCLUDE_CALL_REGEX.containsMatchIn(line) }
         val moduleDirectoryRoster = ActiveProjectSource.moduleDirectoryRoster
@@ -31,13 +27,10 @@ class ActiveProjectSourceTest {
             assertTrue(ActiveProjectSource.containsBuildFile(buildFile.path), buildFile.path)
             assertTrue(ActiveProjectSource.containsGradleScript(buildFile.path), buildFile.path)
 
-            val sourceDirectory = File(moduleDirectory, "src")
-            sourceDirectory.walkTopDown()
-                .filter { file -> file.isFile && file.extension == "kt" }
-                .toList()
+            moduleDirectory.kotlinSources()
         }
         assertTrue(sourceFileRoster.isNotEmpty())
-        val governedSourcePathRoster = ActiveProjectSource.fileRoster
+        val governedSourcePathRoster = ActiveProjectSource.projectFileRoster
             .map { file -> File(file.path).canonicalPath }
             .toSet()
         sourceFileRoster.forEach { file ->
@@ -62,12 +55,13 @@ class ActiveProjectSourceTest {
 
         standaloneBuildRoster.forEach { buildFile ->
             assertFalse(ActiveProjectSource.containsGradleScript(buildFile.path), buildFile.path)
-            val sourceDirectory = File(buildFile.parentFile, "src")
-            sourceDirectory.walkTopDown()
-                .filter { file -> file.isFile && file.extension == "kt" }
-                .forEach { file ->
-                    assertFalse(ActiveProjectSource.containsSource(file.path), file.path)
-                }
+            buildFile.parentFile.kotlinSources().forEach { file ->
+                assertFalse(ActiveProjectSource.containsSource(file.path), file.path)
+            }
         }
     }
 }
+
+private fun File.kotlinSources() = resolve(SOURCE_FOLDER_NAME)
+    .walkTopDown()
+    .filter { file -> file.isFile && file.extension == "kt" }

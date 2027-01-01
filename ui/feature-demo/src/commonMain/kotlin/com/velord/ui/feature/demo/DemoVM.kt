@@ -18,6 +18,7 @@ sealed interface DemoUiAction {
     data object OpenHintPhoneNumberClick : DemoUiAction
     data object OpenMovieClick : DemoUiAction
     data object OpenDialogClick : DemoUiAction
+    data object OpenAccountClick : DemoUiAction
 }
 
 class DemoVM(
@@ -45,6 +46,11 @@ class DemoVM(
     private fun onOpenSummatorClick() = navigateTo(DemoNavigationEvent.FlowSummator)
 
     private fun onOpenHorizonClick() = navigateTo(DemoNavigationEvent.Horizon)
+
+    private fun onOpenAccountClick() = launch {
+        checkJetpackLib()
+        navigationEvent.emit(DemoNavigationEvent.Account)
+    }
 
     private fun onOpenMorphClick() = navigateTo(DemoNavigationEvent.Morph)
 
@@ -88,6 +94,7 @@ class DemoVM(
                     DemoUiAction.OpenHintPhoneNumberClick -> onOpenHintPhoneNumberClick()
                     DemoUiAction.OpenMovieClick -> onOpenMovieClick()
                     DemoUiAction.OpenDialogClick -> onOpenDialogClick()
+                    DemoUiAction.OpenAccountClick -> onOpenAccountClick()
                 }
             }
         }

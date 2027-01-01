@@ -1,5 +1,7 @@
 package com.velord.infrastructure.di
 
+import com.velord.data.gateway.auth.AuthGateway
+import com.velord.data.gateway.billing.BillingGateway
 import com.velord.data.gateway.camera.CameraRecordingGateway
 import com.velord.data.gateway.camera.CameraSessionGateway
 import com.velord.data.gateway.camera.CameraStateGateway
@@ -14,6 +16,12 @@ import com.velord.data.gateway.movie.MoviePaginationGateway
 import com.velord.data.gateway.movie.MovieSortGateway
 import com.velord.data.gateway.setting.GetThemeConfigGateway
 import com.velord.data.gateway.setting.SwitchThemeConfigGateway
+import com.velord.usecase.auth.GetAuthStateUC
+import com.velord.usecase.auth.RefreshAuthSessionUC
+import com.velord.usecase.auth.SignInWithGoogleUC
+import com.velord.usecase.auth.SignOutFromGoogleUC
+import com.velord.usecase.billing.GetPlaySubscriptionStatusUC
+import com.velord.usecase.billing.OpenPlaySubscriptionManagementUC
 import com.velord.usecase.camera.CreateCameraSessionUC
 import com.velord.usecase.camera.GetCameraSessionUC
 import com.velord.usecase.camera.GetCameraStateUC
@@ -157,5 +165,22 @@ val useCaseModule = module {
     single<OpenCameraVideoFolderUC> {
         OpenCameraVideoFolderUC(get<FileGateway>()::openDirectory)
     }
+    single<GetAuthStateUC> {
+        GetAuthStateUC(get<AuthGateway>()::getAuthStateFlow)
+    }
+    single<GetPlaySubscriptionStatusUC> {
+        GetPlaySubscriptionStatusUC(get<BillingGateway>()::getSubscriptionStatus)
+    }
+    single<OpenPlaySubscriptionManagementUC> {
+        OpenPlaySubscriptionManagementUC(get<BillingGateway>()::openSubscriptionManagement)
+    }
+    single<RefreshAuthSessionUC> {
+        RefreshAuthSessionUC(get<AuthGateway>()::refreshSession)
+    }
+    single<SignInWithGoogleUC> {
+        SignInWithGoogleUC(get<AuthGateway>()::signInWithGoogle)
+    }
+    single<SignOutFromGoogleUC> {
+        SignOutFromGoogleUC(get<AuthGateway>()::signOutFromGoogle)
+    }
 }
-

@@ -16,7 +16,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -35,8 +34,8 @@ internal actual fun MovieScrollbar(
     content: @Composable () -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val isDragged by interactionSource.collectIsDraggedAsState()
-    val isHovered by interactionSource.collectIsHoveredAsState()
+    val isDraggedState = interactionSource.collectIsDraggedAsState()
+    val isHoveredState = interactionSource.collectIsHoveredAsState()
 
     BoxWithConstraints {
         content()
@@ -51,7 +50,7 @@ internal actual fun MovieScrollbar(
             MovieDateIndicator(
                 roster = roster,
                 state = state,
-                isSelected = isDragged || isHovered,
+                isSelected = isDraggedState.value || isHoveredState.value,
                 availableHeightPx = constraints.maxHeight,
                 modifier = Modifier.align(Alignment.TopEnd),
             )
@@ -67,10 +66,10 @@ private fun MovieDateIndicator(
     availableHeightPx: Int,
     modifier: Modifier = Modifier,
 ) {
-    val progress by remember(state, roster.size) {
+    val progressState = remember(state, roster.size) {
         derivedStateOf { state.scrollProgress() }
     }
-    val date by remember(state, roster) {
+    val dateState = remember(state, roster) {
         derivedStateOf {
             val timeZone = TimeZone.currentSystemDefault()
             roster.getOrNull(state.firstVisibleItemIndex)?.formattedDateForDivider(timeZone) ?: ""
@@ -81,11 +80,11 @@ private fun MovieDateIndicator(
     val alpha = if (isSelected) 0.9f else 0.3f
 
     Text(
-        text = date,
+        text = dateState.value,
         modifier = modifier
             .padding(end = 14.dp)
             .onSizeChanged { size -> indicatorHeightPxState.value = size.height }
-            .offsetY { (maxOffsetPx * progress).roundToInt() }
+            .offsetY { (maxOffsetPx * progressState.value).roundToInt() }
             .background(
                 color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = alpha),
                 shape = RoundedCornerShape(4.dp),

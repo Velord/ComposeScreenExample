@@ -36,10 +36,6 @@ kotlin {
             // Kotlin
             implementation(libs.kotlin.test)
         }
-
-        named("commonMain").configure {
-            kotlin.srcDir("build/generated/ksp/metadata/commonMain/kotlin")
-        }
     }
 }
 

@@ -3,7 +3,9 @@ package com.velord.data.os.memory
 import co.touchlab.kermit.Logger
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.velord.infrastructure.config.BuildConfigResolver
+import org.koin.core.annotation.Single
 
+@Single(binds = [MemoryLogger::class])
 internal class AndroidMemoryLogger(
     private val buildConfigResolver: BuildConfigResolver,
 ) : MemoryLogger {

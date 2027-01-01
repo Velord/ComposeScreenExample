@@ -55,7 +55,7 @@ fun MainTheme(
 
     val colorScheme: ColorScheme = when {
         abideToOsTheme.not() && dynamicColorScheme != null -> dynamicColorScheme
-        abideToOsTheme -> defineDefaultColorScheme(isDark)
+        abideToOsTheme -> defineDefaultColorScheme(useDarkTheme)
         else -> specialTheme.toColorScheme()
     }
 

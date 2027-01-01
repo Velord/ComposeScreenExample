@@ -1,8 +1,8 @@
 package com.velord.data.gateway.movie
 
 import co.touchlab.kermit.Logger
-import com.velord.data.backend.ktor.MovieNetworkDataSource
-import com.velord.data.backend.model.MoviePageRequest
+import com.velord.data.backend.ktor.movie.MovieNetworkDataSource
+import com.velord.data.backend.model.movie.MoviePageRequest
 import com.velord.data.db.movie.dataSource.MovieDbDataSource
 import com.velord.model.movie.FilterType
 import com.velord.model.movie.MoviePagination

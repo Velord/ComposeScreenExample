@@ -88,10 +88,7 @@ class LocalizationGateway(
             currentDeviceLanguage = deviceLanguage
         )
 
-        val localizationState = LocalizationState(
-            document = document,
-            language = language,
-        )
+        val localizationState = LocalizationState(document = document, language = language)
         appState.localizationStateFlow.value = localizationState
     }
 }

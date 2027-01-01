@@ -8,6 +8,7 @@ import com.velord.infrastructure.navigation.voyager.screen.DemoVoyagerScreen
 import com.velord.infrastructure.navigation.voyager.screen.DialogDemoVoyagerScreen
 import com.velord.infrastructure.navigation.voyager.screen.FlowSummatorVoyagerScreen
 import com.velord.infrastructure.navigation.voyager.screen.HintPhoneNumberVoyagerScreen
+import com.velord.infrastructure.navigation.voyager.screen.AccountDemoVoyagerScreen
 import com.velord.infrastructure.navigation.voyager.screen.HorizonDemoVoyagerScreen
 import com.velord.infrastructure.navigation.voyager.screen.ModifierDemoVoyagerScreen
 import com.velord.infrastructure.navigation.voyager.screen.MorphDemoVoyagerScreen
@@ -43,6 +44,9 @@ internal val featureDemoModule: ScreenRegistry.() -> Unit get() = screenModule {
     }
     register<SharedScreenVoyager.Demo.FlowSummator> {
         FlowSummatorVoyagerScreen
+    }
+    register<SharedScreenVoyager.Demo.Account> {
+        AccountDemoVoyagerScreen
     }
     register<SharedScreenVoyager.Demo.Horizon> {
         HorizonDemoVoyagerScreen

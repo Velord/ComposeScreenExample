@@ -4,11 +4,13 @@ import android.content.Context
 import android.content.Intent
 import android.os.Environment
 import android.provider.DocumentsContract
+import org.koin.core.annotation.Single
 import java.io.File
 
 private const val DOCUMENT_AUTHORITY = "com.android.externalstorage.documents"
 private const val PRIMARY_STORAGE = "primary"
 
+@Single(binds = [FileDataSource::class])
 class AndroidFileDataSource(private val context: Context) : BaseFileDataSource() {
 
     override val appFolderName: String

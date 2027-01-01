@@ -9,6 +9,7 @@ enum class DemoNavigationEvent {
     HintPhoneNumber,
     Movie,
     Dialog,
+    Account,
 }
 
 interface DemoNavigator {

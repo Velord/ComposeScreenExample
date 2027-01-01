@@ -6,7 +6,6 @@ import com.velord.ui.feature.bottomnavigation.navigation.BottomNavigationItem
 import com.velord.ui.feature.bottomnavigation.navigation.TabState
 import com.velord.usecase.event.RequestAppExitUC
 import com.velord.usecase.event.ShowToastUC
-import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
@@ -47,12 +46,13 @@ internal suspend fun BottomNavigationVM.awaitUiState(
 internal suspend fun BottomNavigationVM.performAndAwaitTabEvent(
     action: BottomNavigationUiAction
 ): TabState = coroutineScope {
-    val event = async(start = CoroutineStart.UNDISPATCHED) {
+    val event = async {
         withTimeout(TEST_TIMEOUT_MS) {
             onTabClickEvent.first()
         }
     }
 
+    withTimeout(TEST_TIMEOUT_MS) { onTabClickEvent.subscriptionCount.first { it > 0 } }
     onAction(action)
     event.await()
 }

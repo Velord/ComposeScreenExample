@@ -92,8 +92,8 @@ Android `NavController`, Fragment navigation IDs, or XML graph IDs.
 | Jetpack | `androidMain` | Android | Deprecated Fragment navigation |
 
 Nav3, Voyager, Vanilla, and Destinations cover the full Compose feature roster. Jetpack keeps its
-existing reduced roster. Hint Phone Number, Movie, and Dialog are intentionally unsupported by
-Jetpack.
+existing reduced roster. Hint Phone Number, Movie, Dialog, and Account Billing are intentionally
+unsupported by Jetpack.
 
 Desktop rejects Vanilla and Destinations explicitly. Jetpack uses an Android Fragment surface and
 cannot be rendered through the common Compose host.

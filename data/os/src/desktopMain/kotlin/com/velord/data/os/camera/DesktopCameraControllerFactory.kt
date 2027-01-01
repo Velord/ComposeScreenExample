@@ -1,9 +1,11 @@
 package com.velord.data.os.camera
 
+import org.koin.core.annotation.Single
 import com.kashif.cameraK.controller.CameraController as KameraController
 import com.kashif.cameraK.controller.DesktopCameraControllerBuilder as KameraDesktopBuilder
 import com.kashif.cameraK.state.CameraConfiguration as KameraConfiguration
 
+@Single(binds = [CameraControllerFactory::class])
 class DesktopCameraControllerFactory : CameraControllerFactory {
 
     override suspend fun create(

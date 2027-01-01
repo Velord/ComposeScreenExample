@@ -3,6 +3,7 @@ package com.velord.infrastructure.di
 import com.velord.ui.feature.bottomnavigation.viewmodel.BottomNavigationVM
 import com.velord.ui.feature.camerarecording.viewModel.CameraRecordingVM
 import com.velord.ui.feature.demo.DemoVM
+import com.velord.ui.feature.demo.account.viewModel.AccountDemoVM
 import com.velord.ui.feature.demo.dialog.DialogDemoVM
 import com.velord.ui.feature.flowsummator.FlowSummatorVM
 import com.velord.ui.feature.movie.viewModel.AllMovieVM
@@ -29,4 +30,5 @@ val viewModelModule = module {
     viewModel { BottomNavigationVM(get(), get(), get()) }
     viewModel { DialogDemoVM() }
     viewModel { MainVM(get(), get(), get()) }
+    viewModel { AccountDemoVM(get(), get(), get(), get(), get(), get(), get()) }
 }

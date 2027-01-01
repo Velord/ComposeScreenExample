@@ -3,11 +3,13 @@ package com.velord.model
 import com.velord.model.movie.Movie
 import com.velord.model.movie.findRecentTimeInMilli
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Clock
+import kotlin.time.Instant
 
 class MovieTest {
 
@@ -70,8 +72,8 @@ class MovieTest {
         val instant = Movie.toInstant("2023-11-15")
         val ldt = instant.toLocalDateTimeUtc()
         assertEquals(2023, ldt.year)
-        assertEquals(11, ldt.monthNumber)
-        assertEquals(15, ldt.dayOfMonth)
+        assertEquals(11, ldt.month.number)
+        assertEquals(15, ldt.day)
         assertEquals(0, ldt.hour)
     }
 
@@ -129,7 +131,7 @@ class MovieTest {
 
     @Test
     fun `toRaw handles epoch Instant`() {
-        val epoch = kotlinx.datetime.Instant.fromEpochMilliseconds(0)
+        val epoch = Instant.fromEpochMilliseconds(0)
         assertEquals("1970-01-01", Movie.toRaw(epoch))
     }
 
@@ -151,4 +153,4 @@ class MovieTest {
     }
 }
 
-private fun kotlinx.datetime.Instant.toLocalDateTimeUtc() = toLocalDateTime(TimeZone.UTC)
+private fun Instant.toLocalDateTimeUtc() = toLocalDateTime(TimeZone.UTC)

@@ -22,6 +22,7 @@ import com.velord.ui.feature.movie.MovieScreen
 import com.velord.ui.feature.movie.viewModel.AllMovieVM
 import com.velord.ui.feature.movie.viewModel.FavoriteMovieVM
 import com.velord.ui.feature.movie.viewModel.MovieVM
+import com.velord.ui.feature.demo.account.AccountDemoScreen
 import org.koin.compose.viewmodel.koinViewModel
 
 internal fun NavGraphBuilder.setupDemoGraphVanilla(navigator: DemoNavigator) {
@@ -37,12 +38,8 @@ internal fun NavGraphBuilder.setupDemoGraphVanilla(navigator: DemoNavigator) {
                 onGraphCompleted = {
                     bottomNavVM.onAction(BottomNavigationUiAction.GraphTakeResponsibility)
                 },
-                onNavigationEvent = {
-                    navigator.goTo(it)
-                },
-                onBackClick = {
-                    bottomNavVM.onAction(BottomNavigationUiAction.BackRequest)
-                },
+                onNavigationEvent = navigator::goTo,
+                onBackClick = { bottomNavVM.onAction(BottomNavigationUiAction.BackRequest) },
             )
         }
 
@@ -61,6 +58,8 @@ internal fun NavGraphBuilder.setupDemoGraphVanilla(navigator: DemoNavigator) {
                 onBackClick = navigator::goBack
             )
         }
+
+        setupAccountDemoDestination(navigator)
 
         composable<GraphVanilla.BottomTab.Demo.HorizonDemoDestinationVanilla> {
             HorizonDemoScreen(onBackClick = navigator::goBack)
@@ -93,5 +92,14 @@ internal fun NavGraphBuilder.setupDemoGraphVanilla(navigator: DemoNavigator) {
                 onBackClick = navigator::goBack
             )
         }
+    }
+}
+
+private fun NavGraphBuilder.setupAccountDemoDestination(navigator: DemoNavigator) {
+    composable<GraphVanilla.BottomTab.Demo.AccountDemoDestinationVanilla> {
+        AccountDemoScreen(
+            viewModel = koinViewModel(),
+            onBackClick = navigator::goBack,
+        )
     }
 }

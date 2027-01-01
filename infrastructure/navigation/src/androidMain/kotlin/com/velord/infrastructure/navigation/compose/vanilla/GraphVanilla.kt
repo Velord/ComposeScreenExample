@@ -49,6 +49,9 @@ internal interface GraphVanilla {
             object HorizonDemoDestinationVanilla
 
             @Serializable
+            object AccountDemoDestinationVanilla
+
+            @Serializable
             object ShapeDemoDestinationVanilla
 
             @Serializable

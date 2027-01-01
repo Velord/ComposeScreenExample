@@ -52,10 +52,7 @@ class LanguageVM(
                 localizationStateFlow,
                 languagePreferenceFlow,
             ) { localization, preference ->
-                LanguageUiState(
-                    localization = localization,
-                    preference = preference,
-                )
+                LanguageUiState(localization = localization, preference = preference)
             }
 
             combinedUiStateFlow.collect { uiState ->

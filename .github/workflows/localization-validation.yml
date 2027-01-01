@@ -110,7 +110,7 @@ jobs:
         run: >-
           ./gradlew
           :data:localization:desktopTest
-          :infrastructure:di:desktopTest
+          :infrastructure:di:koinGraphTest
           :app:desktop:compileKotlinDesktop
           :app:android:processDevelopDebugMainManifest
           :app:android:compileDevelopDebugKotlin

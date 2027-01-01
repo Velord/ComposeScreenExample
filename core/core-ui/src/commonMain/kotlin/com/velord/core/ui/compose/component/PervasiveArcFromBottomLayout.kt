@@ -8,7 +8,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Shape
@@ -25,7 +24,7 @@ fun PervasiveArcFromBottomLayout(
 ) {
     val target = if (isVisible) 1f else 0f
     val duration = if (isVisible) animationDuration else 0
-    val animationProgressState by animateFloatAsState(
+    val animationProgressState = animateFloatAsState(
         targetValue = target,
         animationSpec = tween(durationMillis = duration, easing = LinearEasing),
         label = ""
@@ -42,9 +41,9 @@ fun PervasiveArcFromBottomLayout(
 
     val currentShape: Shape = when {
         isEdgeState.value -> shape
-        animationProgressState == 1f -> shape
+        animationProgressState.value == 1f -> shape
         else -> {
-            val progress = (animationProgressState * 100).toInt()
+            val progress = (animationProgressState.value * 100).toInt()
             ArcAtBottomCenterShape(progress) {
                 if (abortAnimationOnEdge) {
                     isEdgeState.value = true

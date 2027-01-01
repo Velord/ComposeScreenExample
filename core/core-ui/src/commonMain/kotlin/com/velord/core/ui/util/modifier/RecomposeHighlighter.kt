@@ -46,13 +46,13 @@ fun Modifier.recomposeHighlighter(
     totalCompositions[0]++
 
     // The value of totalCompositions at the last timeout.
-    val totalCompositionsAtLastTimeout = remember { mutableLongStateOf(0L) }
+    val totalCompositionsAtLastTimeoutState = remember { mutableLongStateOf(0L) }
 
     // Start the timeout, and reset everytime there's a recomposition. (Using totalCompositions
     // as the key is really just to cause the timer to restart every composition).
     LaunchedEffect(totalCompositions[0]) {
         delay(highlightDuration.milliseconds)
-        totalCompositionsAtLastTimeout.longValue = totalCompositions[0]
+        totalCompositionsAtLastTimeoutState.longValue = totalCompositions[0]
     }
 
     Modifier.drawWithCache {
@@ -63,10 +63,10 @@ fun Modifier.recomposeHighlighter(
             // Below is to draw the highlight, if necessary. A lot of the logic is copied from
             // Modifier.border
             val compositionCountSinceTimeout = totalCompositions[0] -
-                totalCompositionsAtLastTimeout.longValue
+                totalCompositionsAtLastTimeoutState.longValue
 
             val hasValidBorderSize = size.minDimension > 0f
-            if (!hasValidBorderSize || compositionCountSinceTimeout <= 0) {
+            if (hasValidBorderSize.not() || compositionCountSinceTimeout <= 0) {
                 return@onDrawWithContent
             }
 
@@ -78,13 +78,11 @@ fun Modifier.recomposeHighlighter(
                 2L -> okColor to 2.dp.toPx()
                 // 3 or more compositions before timeout may indicate an issue. lerp the
                 // color from yellow to red, and continually increase the border size.
-                else -> {
-                    lerp(
-                        warningColor.copy(alpha = 0.8f),
-                        errorColor.copy(alpha = 0.5f),
-                        min(1f, (compositionCountSinceTimeout - 1).toFloat() / 100f)
-                    ) to compositionCountSinceTimeout.toInt().dp.toPx()
-                }
+                else -> lerp(
+                    warningColor.copy(alpha = 0.8f),
+                    errorColor.copy(alpha = 0.5f),
+                    min(1f, (compositionCountSinceTimeout - 1).toFloat() / 100f)
+                ) to compositionCountSinceTimeout.toInt().dp.toPx()
             }
 
             val halfStroke = strokeWidthPx / 2

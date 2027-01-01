@@ -18,10 +18,6 @@ kotlin {
             implementation(libs.koin.core)
             api(libs.koin.annotation)
         }
-
-        named("commonMain").configure {
-            kotlin.srcDir("build/generated/ksp/metadata/commonMain/kotlin")
-        }
     }
 }
 

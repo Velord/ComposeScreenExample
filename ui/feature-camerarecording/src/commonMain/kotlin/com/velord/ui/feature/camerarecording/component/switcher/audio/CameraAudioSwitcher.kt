@@ -16,7 +16,6 @@ import com.velord.ui.feature.camerarecording.viewModel.CameraRecordingUiState
 internal fun CameraAudioSwitcher(
     uiState: CameraRecordingUiState,
     onAudioEnabledChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val isEnabled = uiState.isAudioEnabled
     val isRecording = uiState.isRecordingStarted
@@ -26,16 +25,13 @@ internal fun CameraAudioSwitcher(
         stringResource(AppString.record_audio_off)
     }
 
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(modifier = Modifier.height(18.dp))
         CameraAudioSwitch(
             isEnabled = isEnabled,
             isRecording = isRecording,
             contentDescription = label,
-            onClick = { onAudioEnabledChange(!isEnabled) },
+            onClick = { onAudioEnabledChange(isEnabled.not()) },
         )
         CameraAudioLabel(label = label)
     }

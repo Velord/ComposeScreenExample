@@ -54,7 +54,7 @@ internal fun PervasiveArcFromBottomShapeDemo() {
 @Composable
 private fun ToggleButton(isVisibleState: MutableState<Boolean>) {
     Button(
-        onClick = { isVisibleState.value = !isVisibleState.value },
+        onClick = { isVisibleState.value = isVisibleState.value.not() },
         modifier = Modifier
             .padding(vertical = 16.dp)
             .clip(RoundedCornerShape(8.dp)),
@@ -84,7 +84,8 @@ private fun AbortOnEdgeDemo(isVisible: Boolean) {
                     width = 2.dp,
                     color = MaterialTheme.colorScheme.error,
                     shape = defaultShape
-                ).background(color = MaterialTheme.colorScheme.inverseSurface),
+                )
+                .background(color = MaterialTheme.colorScheme.inverseSurface),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -134,7 +135,7 @@ private fun SmoothAnimationDemo(isVisible: Boolean) {
         animationDuration = 2300
     ) { currentShape, defaultShape ->
         val textWidthState: MutableState<Dp?> = remember { mutableStateOf(null) }
-        val modifierWithCalculatedSize: State<Modifier> = remember(textWidthState.value) {
+        val sizedModifierState: State<Modifier> = remember(textWidthState.value) {
             val mod = Modifier
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 16.dp)
@@ -144,7 +145,7 @@ private fun SmoothAnimationDemo(isVisible: Boolean) {
             }
         }
         Box(
-            modifier = modifierWithCalculatedSize.value
+            modifier = sizedModifierState.value
                 .clip(defaultShape)
                 .clip(currentShape)
                 .background(color = MaterialTheme.colorScheme.secondaryContainer),

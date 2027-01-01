@@ -1,31 +1,31 @@
 package com.velord.ui.feature.movie.component
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RangeSlider
+import androidx.compose.material3.RangeSliderState
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.material3.rememberRangeSliderState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
@@ -37,14 +37,11 @@ import androidx.compose.ui.unit.sp
 import com.velord.core.resource.AppString
 import com.velord.core.resource.stringResource
 import com.velord.core.ui.compose.preview.PreviewCombined
-import com.velord.model.movie.FilterType
 import com.velord.model.movie.MovieFilterOption
 import com.velord.ui.feature.movie.model.MovieFilterOptionUI
 import com.velord.ui.feature.movie.model.MovieSortOptionUI
 import com.velord.ui.feature.movie.viewModel.MovieUiAction
 import com.velord.ui.feature.movie.viewModel.MovieUiState
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 
 @Composable
 internal fun MovieBottomSheet(
@@ -57,231 +54,192 @@ internal fun MovieBottomSheet(
     onHideFilter: () -> Unit,
     onHideInfo: () -> Unit,
 ) {
-    if (isSortShowing) {
-        Sort(
-            optionRoster = uiState.sortOptionRoster,
-            isShowing = isSortShowing,
-            onHide = onHideSort,
-            onOptionClick = {
-                onAction(MovieUiAction.SortOptionClick(it))
-            }
-        )
-    }
-    if (isFilterShowing) {
-        Filter(
-            optionRoster = uiState.movieFilterOptionRoster,
-            isShowing = isFilterShowing,
-            onHide = onHideFilter,
-            onOptionChange = {
-                onAction(MovieUiAction.FilterOptionChange(it))
-            }
-        )
-    }
-    if (isInfoShowing) {
-        Info(
-            isShowing = isInfoShowing,
-            onHide = onHideInfo
-        )
-    }
-}
-
-private fun CoroutineScope.hide(f: () -> Unit) {
-    launch { f() }.invokeOnCompletion { f() }
-}
-
-@Composable
-private fun Sort(
-    optionRoster: List<MovieSortOptionUI>,
-    isShowing: Boolean,
-    onHide: () -> Unit,
-    onOptionClick: (MovieSortOptionUI) -> Unit
-) {
-    val scope = rememberCoroutineScope()
-
     Sheet(
-        isShowing = isShowing,
-        onHide = { scope.hide(onHide) },
-        content = {
-            optionRoster.forEach { option ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            scope.hide(onHide)
-                            onOptionClick(option)
-                        },
-                    horizontalArrangement = Arrangement.Start,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    RadioButton(
-                        selected = option.isSelected,
-                        onClick = {
-                            scope.hide(onHide)
-                            onOptionClick(option)
-                        }
-                    )
-                    Text(
-                        text = stringResource(option.name),
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
-            }
-        }
-    )
-}
-
-@Composable
-private fun Filter(
-    optionRoster: List<MovieFilterOptionUI>,
-    isShowing: Boolean,
-    onHide: () -> Unit,
-    onOptionChange: (MovieFilterOption) -> Unit
-) {
-    val scope = rememberCoroutineScope()
-
-    Sheet(
-        isShowing = isShowing,
-        onHide = { scope.hide(onHide) },
-        content = {
-            optionRoster.forEach { option ->
-                val sliderRangeState = remember(option.type.start, option.type.end) {
-                    mutableStateOf(option.type.start.toFloat()..option.type.end.toFloat())
-                }
-                val sliderMinState = remember { mutableFloatStateOf(option.type.min.toFloat()) }
-                val sliderMaxState = remember { mutableFloatStateOf(option.type.max.toFloat()) }
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp, horizontal = 16.dp)
-                        .background(
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            shape = MaterialTheme.shapes.medium
-                        )
-                ) {
-                    Text(
-                        text = stringResource(option.name),
-                        modifier = Modifier
-                            .padding(horizontal = 12.dp)
-                            .padding(top = 8.dp),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                    RangeSlider(
-                        value = sliderRangeState.value,
-                        onValueChange = { sliderRangeState.value = it },
-                        onValueChangeFinished = {
-                            val newType = when (val t = option.type) {
-                                is FilterType.Rating -> t.copy(
-                                    start = sliderRangeState.value.start,
-                                    end = sliderRangeState.value.endInclusive
-                                )
-                                is FilterType.VoteCount -> t.copy(
-                                    start = sliderRangeState.value.start.toInt(),
-                                    end = sliderRangeState.value.endInclusive.toInt()
-                                )
-                            }
-                            onOptionChange(MovieFilterOption(newType))
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 4.dp),
-                        enabled = true,
-                        valueRange = sliderMinState.floatValue..sliderMaxState.floatValue,
-                        steps = option.type.stepCount,
-                        colors = SliderDefaults.colors(
-                            inactiveTrackColor = MaterialTheme.colorScheme.secondaryContainer,
-                        ),
-                    )
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp)
-                            .padding(bottom = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        val (minStr, maxStr) = option.getMinMaxStr(sliderMinState, sliderMaxState)
-                        Text(text = minStr)
-
-                        val rangeStr = option.getRangeStr(sliderRangeState)
-                        Text(text = stringResource(AppString.range, rangeStr))
-
-                        Text(text = maxStr)
-                    }
-                }
-            }
-        }
-    )
-}
-
-@Composable
-private fun Info(
-    isShowing: Boolean,
-    onHide: () -> Unit,
-) {
-    val scope = rememberCoroutineScope()
-
-    Sheet(
-        isShowing = isShowing,
-        onHide = { scope.hide(onHide) },
-        content = {
-            val url = stringResource(AppString.info_description_movie_url)
-            Text(
-                buildAnnotatedString {
-                    withLink(
-                        LinkAnnotation.Url(
-                            url = url,
-                            styles = TextLinkStyles(
-                                style = SpanStyle(
-                                    color = Color.Gray,
-                                    textDecoration = TextDecoration.Underline
-                                )
-                            ),
-                        )
-                    ) {
-                        append(url)
-                    }
+        isShowing = isSortShowing,
+        onHide = onHideSort,
+    ) {
+        uiState.sortOptionRoster.forEach { option ->
+            SortOption(
+                option = option,
+                onClick = {
+                    onHideSort()
+                    onAction(MovieUiAction.SortOptionClick(option))
                 },
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    fontSize = 14.sp,
-                    color = Color.White,
-                ),
-                modifier = Modifier.padding(16.dp)
-            )
-            Text(
-                text = stringResource(AppString.info_description_movie),
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .padding(bottom = 8.dp)
-                    .verticalScroll(rememberScrollState())
             )
         }
+    }
+    Sheet(
+        isShowing = isFilterShowing,
+        onHide = onHideFilter,
+    ) {
+        uiState.movieFilterOptionRoster.forEach { option ->
+            FilterOption(
+                option = option,
+                onOptionChange = { onAction(MovieUiAction.FilterOptionChange(it)) },
+            )
+        }
+    }
+    Sheet(
+        isShowing = isInfoShowing,
+        onHide = onHideInfo,
+    ) {
+        Info()
+    }
+}
+
+@Composable
+private fun SortOption(
+    option: MovieSortOptionUI,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectable(
+                selected = option.isSelected,
+                role = Role.RadioButton,
+                onClick = onClick,
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(
+            selected = option.isSelected,
+            onClick = null,
+            modifier = Modifier.minimumInteractiveComponentSize(),
+        )
+        Text(
+            text = stringResource(option.name),
+            style = MaterialTheme.typography.labelLarge,
+        )
+    }
+}
+
+@Composable
+private fun FilterOption(
+    option: MovieFilterOptionUI,
+    onOptionChange: (MovieFilterOption) -> Unit,
+) {
+    val type = option.type
+    val sliderState = key(type) {
+        rememberRangeSliderState(
+            startValue = type.start.toFloat(),
+            endValue = type.end.toFloat(),
+            steps = type.stepCount,
+            trackRange = type.min.toFloat()..type.max.toFloat(),
+        )
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp, horizontal = 16.dp)
+            .background(
+                color = MaterialTheme.colorScheme.primaryContainer,
+                shape = MaterialTheme.shapes.medium,
+            )
+    ) {
+        Text(
+            text = stringResource(option.name),
+            modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp),
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+        )
+        FilterSlider(
+            option = option,
+            sliderState = sliderState,
+            onOptionChange = onOptionChange,
+        )
+        FilterRangeRow(
+            option = option,
+            sliderState = sliderState,
+        )
+    }
+}
+
+@Composable
+private fun FilterSlider(
+    option: MovieFilterOptionUI,
+    sliderState: RangeSliderState,
+    onOptionChange: (MovieFilterOption) -> Unit,
+) {
+    RangeSlider(
+        state = sliderState,
+        onValueChange = { range ->
+            val start = range.start
+            val end = range.endInclusive
+            if (option.isValidRange(start, end)) {
+                if (start != sliderState.startValue) sliderState.startValue = start
+                if (end != sliderState.endValue) sliderState.endValue = end
+            }
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp),
+        onValueChangeFinished = {
+            val updated = option.toDomain(sliderState.startValue, sliderState.endValue)
+            if (updated.type != option.type) onOptionChange(updated)
+        },
+        colors = SliderDefaults.colors(
+            inactiveTrackColor = MaterialTheme.colorScheme.secondaryContainer,
+        ),
     )
 }
 
+@Composable
+private fun FilterRangeRow(
+    option: MovieFilterOptionUI,
+    sliderState: RangeSliderState,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 12.dp, end = 12.dp, bottom = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(text = option.type.min.toString())
+        val range = option.getRangeStr(sliderState.startValue, sliderState.endValue)
+        Text(text = stringResource(AppString.range, range))
+        Text(text = option.type.max.toString())
+    }
+}
+
+@Composable
+private fun Info() {
+    InfoLink()
+    Text(
+        text = stringResource(AppString.info_description_movie),
+        modifier = Modifier
+            .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
+            .verticalScroll(rememberScrollState()),
+    )
+}
+
+@Composable
+private fun InfoLink() {
+    val url = stringResource(AppString.info_description_movie_url)
+    val style = SpanStyle(color = Color.Gray, textDecoration = TextDecoration.Underline)
+    val link = LinkAnnotation.Url(url, TextLinkStyles(style = style))
+    Text(
+        text = buildAnnotatedString {
+            withLink(link) { append(url) }
+        },
+        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
+        modifier = Modifier.padding(16.dp),
+    )
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Sheet(
     isShowing: Boolean,
     onHide: () -> Unit,
-    content: @Composable () -> Unit = {}
+    content: @Composable ColumnScope.() -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState()
+    if (isShowing.not()) return
 
-    LaunchedEffect(key1 = isShowing) {
-        if (isShowing) {
-            sheetState.show()
-        } else {
-            sheetState.hide()
-        }
-    }
-
-    ModalBottomSheet(onDismissRequest = { onHide() }) {
-        Column {
-            content()
-        }
-    }
+    ModalBottomSheet(
+        onDismissRequest = onHide,
+        content = content,
+    )
 }
 
 @PreviewCombined

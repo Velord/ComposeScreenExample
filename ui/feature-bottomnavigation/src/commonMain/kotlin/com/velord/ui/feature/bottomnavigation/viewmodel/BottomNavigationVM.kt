@@ -96,18 +96,11 @@ class BottomNavigationVM(
         if (uiStateFlow.value.isConfirmExitRequested) {
             onBackDoubleClick()
         } else {
-            setConfirmExitRequested(true)
+            bottomNavEventService.updateConfirmExitRequested(true)
             val message = getString(AppString.press_again_to_exit)
-            val toastConfig = ToastConfig(
-                message = message,
-                duration = ToastDuration.Short,
-            )
+            val toastConfig = ToastConfig(message = message, duration = ToastDuration.Short)
             showToastUC(toastConfig)
         }
-    }
-
-    private fun setConfirmExitRequested(isRequested: Boolean) {
-        bottomNavEventService.updateConfirmExitRequested(isRequested)
     }
 
     private fun onUpdateBackHandling(
@@ -119,11 +112,7 @@ class BottomNavigationVM(
             isAtStartGraphDestination = isStart,
             // Auto-revoke the grant if we navigate deep into the stack.
             // If we are at the start, keep whatever the screen requested.
-            isGrantedToProceed = if (isStart) {
-                uiStateFlow.value.backHandlingState.isGrantedToProceed
-            } else {
-                false
-            },
+            isGrantedToProceed = isStart && uiStateFlow.value.backHandlingState.isGrantedToProceed,
         )
         updateBackHandlingState(newState)
     }
@@ -201,12 +190,12 @@ class BottomNavigationVM(
         launch {
             uiStateFlow.filter { it.isConfirmExitRequested }.collectLatest {
                 delay(CONFIRM_EXIT_THROTTLE.milliseconds)
-                setConfirmExitRequested(false)
+                bottomNavEventService.updateConfirmExitRequested(false)
             }
         }
         launch {
             uiStateFlow.map { it.backBehavior }.filterNot { it.isConfirmExit }.collectLatest {
-                setConfirmExitRequested(false)
+                bottomNavEventService.updateConfirmExitRequested(false)
             }
         }
     }

@@ -4,7 +4,6 @@ import com.velord.model.file.FileName
 import com.velord.model.file.fileSeparator
 
 abstract class BaseFileDataSource : FileDataSource {
-
     protected abstract val appFolderName: String
 
     protected abstract fun getRootDirectoryPath(

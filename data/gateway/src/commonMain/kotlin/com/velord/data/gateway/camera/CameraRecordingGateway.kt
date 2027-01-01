@@ -6,7 +6,7 @@ import com.velord.data.os.file.FileDataSource
 import com.velord.data.os.file.FileDirectory
 import com.velord.data.os.file.FileStorageScope
 import com.velord.model.camera.CameraSessionWrapper
-import com.velord.model.camera.CameraVideoRecordingRequest
+import com.velord.model.camera.CameraVideoRecordingInput
 import com.velord.model.camera.config.CameraRecordingConfig
 import com.velord.model.file.FileName
 import org.koin.core.annotation.Single
@@ -44,7 +44,7 @@ class CameraRecordingGateway(
     private fun createRecordingRequest(
         session: CameraSessionWrapper,
         config: CameraRecordingConfig,
-    ): CameraVideoRecordingRequest = CameraVideoRecordingRequest(
+    ): CameraVideoRecordingInput = CameraVideoRecordingInput(
         session = session,
         config = config,
         outputDirectory = getVideoDirectoryPath(),
