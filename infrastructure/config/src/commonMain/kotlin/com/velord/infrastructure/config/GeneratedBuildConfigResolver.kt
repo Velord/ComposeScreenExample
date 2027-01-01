@@ -10,7 +10,7 @@ class GeneratedBuildConfigResolver : BuildConfigResolver {
         return NavigationLib.valueOf(navigationLibName)
     }
 
-    override fun getBaseUrl(): String = ProjectBuildConfig.baseUrl
+    override fun isDevelopDebug(): Boolean = getBuildEnvironment().isDevelop && isLoggingEnabled()
 
     override fun isLoggingEnabled(): Boolean = ProjectBuildConfig.isLoggingEnabled
 
@@ -19,5 +19,8 @@ class GeneratedBuildConfigResolver : BuildConfigResolver {
     override fun getFirebaseProjectId(): String = ProjectBuildConfig.firebaseProjectId
 
     override fun getFirebaseAppId(): String = ProjectBuildConfig.firebaseAppId
-}
 
+    override fun getGoogleWebClientId(): String = ProjectBuildConfig.googleWebClientId
+
+    override fun getPlayProductId(): String = ProjectBuildConfig.playProductId
+}

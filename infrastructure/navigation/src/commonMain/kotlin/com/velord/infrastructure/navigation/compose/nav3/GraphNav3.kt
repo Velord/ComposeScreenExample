@@ -56,6 +56,9 @@ internal sealed interface GraphNav3 : NavKey {
             object HorizonDemoDestinationNav3 : Demo
 
             @Serializable
+            object AccountDemoDestinationNav3 : Demo
+
+            @Serializable
             object ShapeDemoDestinationNav3 : Demo
 
             @Serializable

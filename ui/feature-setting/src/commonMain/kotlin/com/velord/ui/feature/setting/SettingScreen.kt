@@ -8,7 +8,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.velord.core.resource.AppString
@@ -32,7 +31,7 @@ fun SettingScreen(
     onGraphCompleted: () -> Unit,
     onBackClick: (() -> Unit),
 ) {
-    val languageUiState by languageViewModel.uiStateFlow.collectAsStateWithLifecycle()
+    val languageUiState = languageViewModel.uiStateFlow.collectAsStateWithLifecycle()
 
     SideEffect {
         // Simulate we completed back stack handling
@@ -40,7 +39,7 @@ fun SettingScreen(
     }
 
     Content(
-        languageUiState = languageUiState,
+        languageUiState = languageUiState.value,
         onThemeAction = themeViewModel::onAction,
         onLanguageAction = languageViewModel::onAction,
         onBackClick = onBackClick,

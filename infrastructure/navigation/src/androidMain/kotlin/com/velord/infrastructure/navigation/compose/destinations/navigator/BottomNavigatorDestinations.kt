@@ -5,6 +5,7 @@ import co.touchlab.kermit.Logger
 import com.ramcosta.composedestinations.generated.navigation.destinations.DialogDestinationDestination
 import com.ramcosta.composedestinations.generated.navigation.destinations.FlowSummatorDestinationDestination
 import com.ramcosta.composedestinations.generated.navigation.destinations.HintPhoneNumberDestinationDestination
+import com.ramcosta.composedestinations.generated.navigation.destinations.AccountDemoDestination
 import com.ramcosta.composedestinations.generated.navigation.destinations.HorizonDemoDestinationDestination
 import com.ramcosta.composedestinations.generated.navigation.destinations.ModifierDemoDestinationDestination
 import com.ramcosta.composedestinations.generated.navigation.destinations.MorphDemoDestinationDestination
@@ -42,6 +43,7 @@ internal class BottomNavigatorDestinations(
             DemoNavigationEvent.FlowSummator -> FlowSummatorDestinationDestination
             DemoNavigationEvent.Morph -> MorphDemoDestinationDestination
             DemoNavigationEvent.Horizon -> HorizonDemoDestinationDestination
+            DemoNavigationEvent.Account -> AccountDemoDestination
             DemoNavigationEvent.HintPhoneNumber -> HintPhoneNumberDestinationDestination
             DemoNavigationEvent.Movie -> MovieDestinationDestination
             DemoNavigationEvent.Dialog -> DialogDestinationDestination

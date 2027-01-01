@@ -5,4 +5,9 @@ enum class CameraLens {
     Back;
 
     val isFront: Boolean get() = this == Front
+
+    fun next(): CameraLens = when (this) {
+        Front -> Back
+        Back -> Front
+    }
 }

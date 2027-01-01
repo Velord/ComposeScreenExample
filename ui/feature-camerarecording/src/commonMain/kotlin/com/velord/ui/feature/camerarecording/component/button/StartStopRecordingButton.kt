@@ -23,6 +23,12 @@ import com.velord.core.resource.stringResource
 import com.velord.core.ui.compose.preview.PreviewCombined
 import com.velord.ui.feature.camerarecording.viewModel.CameraRecordingUiState
 
+private val RING_HIGHLIGHT = Color(0xFFE5CBFF)
+private val RING_SHADOW = Color(0xFF8E54EC)
+private val STOP_COLOR = Color(0xFFE53935)
+private val START_COLOR = Color(0xFFF7F4FD)
+private const val DISABLED_CONTENT_ALPHA = 0.7f
+
 @Composable
 internal fun StartStopRecordingButton(
     uiState: CameraRecordingUiState,
@@ -80,10 +86,10 @@ private fun StartStopRecordingButtonSurface(
 
 private fun createRecordingButtonRingGradient(accentPurple: Color): Brush = Brush.sweepGradient(
     listOf(
-        Color(0xFFE5CBFF),
+        RING_HIGHLIGHT,
         accentPurple,
-        Color(0xFF8E54EC),
-        Color(0xFFE5CBFF),
+        RING_SHADOW,
+        RING_HIGHLIGHT,
     ),
 )
 
@@ -92,7 +98,7 @@ private fun recordingButtonContentAlpha(
 ) = if (hasRequiredPermission) {
     1f
 } else {
-    0.7f
+    DISABLED_CONTENT_ALPHA
 }
 
 @Composable
@@ -137,7 +143,7 @@ private fun RecordingButtonStopContent() {
         modifier = Modifier
             .size(30.dp)
             .clip(RoundedCornerShape(8.dp))
-            .background(Color(0xFFE53935)),
+            .background(STOP_COLOR),
     )
 }
 
@@ -147,7 +153,7 @@ private fun RecordingButtonStartContent() {
         modifier = Modifier
             .size(52.dp)
             .clip(CircleShape)
-            .background(Color(0xFFF7F4FD)),
+            .background(START_COLOR),
     )
 }
 

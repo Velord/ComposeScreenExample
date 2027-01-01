@@ -1,12 +1,25 @@
 package com.velord.infrastructure.konsist.architecture.module
 
+import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
 import com.lemonappdev.konsist.api.verify.assertTrue
 import com.velord.infrastructure.konsist.ActiveProjectSource
+import com.velord.infrastructure.konsist.ActiveProjectSource.projectFileRoster
+import com.velord.infrastructure.konsist.ActiveProjectSource.repoRoot
+import com.velord.infrastructure.konsist.BUILD_LOGIC_MODULE_PATH
+import com.velord.infrastructure.konsist.NETWORK_MODULE_SOURCE_ROOT
+import com.velord.infrastructure.konsist.SOURCE_FOLDER_NAME
+import com.velord.infrastructure.konsist.codestyle.governanceFileRoster
+import com.velord.infrastructure.konsist.codestyle.lineNumberAt
+import com.velord.infrastructure.konsist.codestyle.kotlinSourceByFile
+import com.velord.infrastructure.konsist.projectPath
+import org.jetbrains.kotlin.psi.KtClass
+import org.jetbrains.kotlin.psi.KtEnumEntry
+import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
 import java.io.File
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-private const val BUILD_LOGIC_MODULE_PATH = "build-logic"
 private const val APP_MODULE_PATH = ":app"
 private const val MODEL_MODULE_PATH = ":model"
 private const val SHARED_VIEW_MODEL_MODULE_PATH = ":ui:sharedviewmodel"
@@ -14,8 +27,6 @@ private const val BUILD_LOGIC_PACKAGE_ROOT = "com.velord.buildlogic"
 private const val APP_PACKAGE_ROOT = "com.velord.composescreenexample"
 private const val MODEL_PACKAGE_ROOT = "com.velord.model"
 private const val SHARED_VIEW_MODEL_PACKAGE_ROOT = "com.velord.ui.sharedviewmodel"
-private const val SHARED_VIEW_MODEL_NAME = "sharedviewmodel"
-private const val SOURCE_FOLDER_NAME = "src"
 private const val KOTLIN_FOLDER_NAME = "kotlin"
 private const val JAVA_FOLDER_NAME = "java"
 private const val VERSION_CATALOG_PATH = "gradle/libs.versions.toml"
@@ -26,22 +37,20 @@ private const val KOTLIN_PLUGIN_SECTION = "# Kotlin"
 private const val STANDALONE_PLUGIN_SECTION = "# Standalone"
 private const val GOOGLE_PLUGIN_SECTION = "# Google"
 private const val CONVENTION_PLUGIN_SECTION = "# Convention"
-private val LOWER_CASE_LEAF_REGEX = Regex("""[a-z0-9]+(?:-[a-z0-9]+)*""")
-private val USE_CASE_REGEX = Regex("""usecase-[a-z0-9]+(?:-[a-z0-9]+)*""")
-private val CORE_REGEX = Regex("""core-[a-z0-9]+(?:-[a-z0-9]+)*""")
-private val FEATURE_REGEX = Regex("""feature-[a-z0-9]+(?:-[a-z0-9]+)*""")
-private val WIDGET_REGEX = Regex("""widget-[a-z0-9]+(?:-[a-z0-9]+)*""")
+private const val UTIL_SOURCE_ROOT = "infrastructure/util/src/"
+private const val MODULE_LEAF_PATTERN = "[a-z0-9]+(?:-[a-z0-9]+)*"
+private val NETWORK_CLASS_NAME_REGEX = Regex(
+    """^(?:Request|Response)(?:[\p{Lu}\d_].*)?$|.*(?:Request|Response)$""",
+)
+private val LOWER_CASE_LEAF_REGEX = Regex(MODULE_LEAF_PATTERN)
+private val USE_CASE_REGEX = Regex("usecase-$MODULE_LEAF_PATTERN")
+private val CORE_REGEX = Regex("core-$MODULE_LEAF_PATTERN")
+private val FEATURE_REGEX = Regex("feature-$MODULE_LEAF_PATTERN")
+private val WIDGET_REGEX = Regex("widget-$MODULE_LEAF_PATTERN")
 private val PACKAGE_DIRECTIVE_REGEX = Regex("""(?m)^\uFEFF?package\s+([A-Za-z0-9_.]+)\s*$""")
 private val PLUGIN_DECLARATION_REGEX = Regex("""^[a-z0-9-]+\s*=\s*\{.+}$""")
-private val PLUGIN_SECTION_ROSTER = setOf(
-    ANDROID_PLUGIN_SECTION,
-    MULTIPLATFORM_PLUGIN_SECTION,
-    KOTLIN_PLUGIN_SECTION,
-    STANDALONE_PLUGIN_SECTION,
-    GOOGLE_PLUGIN_SECTION,
-    CONVENTION_PLUGIN_SECTION,
-)
 private val PLUGIN_PREFIX_BY_SECTION = mapOf(
+    STANDALONE_PLUGIN_SECTION to null,
     ANDROID_PLUGIN_SECTION to "android-",
     MULTIPLATFORM_PLUGIN_SECTION to "multiplatform-",
     KOTLIN_PLUGIN_SECTION to "kotlin-",
@@ -51,88 +60,72 @@ private val PLUGIN_PREFIX_BY_SECTION = mapOf(
 
 class ModuleNamingTest {
 
-    private val repoRoot = locateRepoRoot()
-    private val projectFileRoster = ActiveProjectSource.fileRoster
-
     @Test
     fun `kotlin file should live under an allowed module naming family`() {
-        projectFileRoster
-            .filter { file ->
-                val modulePath = modulePathOrNull(file.path)
-                modulePath != null && file.path.contains("${File.separator}src${File.separator}")
-            }
-            .assertTrue { file ->
-                val modulePath = modulePathOrNull(file.path)
-                val isValid = modulePath != null && modulePath.matchesNamingFamily()
+        projectFileRoster.assertTrue { file ->
+            val module = ModulePath(file.moduleName)
+            if (module.matchesNamingFamily()) return@assertTrue true
 
-                if (isValid.not()) {
-                    println(
-                        "Name: ${file.name}. FAILED. " +
-                                "Module path '$modulePath' does not match " +
-                                "the allowed naming families."
-                    )
-                }
-
-                isValid
-            }
+            println("${file.name}: module '$module' does not match an allowed naming family.")
+            false
+        }
     }
 
     @Test
     fun `kotlin file package root should match its module path`() {
-        projectFileRoster
-            .filter { file ->
-                val modulePath = modulePathOrNull(file.path)
-                val packageName = file.packagee?.name
-                modulePath != null &&
-                        packageName != null &&
-                        file.path.contains("${File.separator}src${File.separator}")
-            }
-            .assertTrue { file ->
-                val modulePath = modulePathOrNull(file.path) ?: return@assertTrue false
-                val packageName = file.packagee?.name ?: return@assertTrue false
-                val expectedPackageRoot = modulePath.expectedPackageRoot()
-                val isValid = expectedPackageRoot?.let { expectedPackage ->
-                    packageName == expectedPackage || packageName.startsWith("$expectedPackage.")
-                } == true
+        projectFileRoster.assertTrue { file ->
+            val module = ModulePath(file.moduleName)
+            val root = module.expectedPackageRoot() ?: return@assertTrue false
+            val name = file.declaredPackageName() ?: return@assertTrue false
+            if (name == root || name.startsWith("$root.")) return@assertTrue true
 
-                if (isValid.not()) {
-                    println(
-                        "Name: ${file.name}. FAILED. " +
-                                "Package '$packageName' does not match module '$modulePath'. " +
-                                "Expected root: '$expectedPackageRoot'."
-                    )
-                }
-
-                isValid
-            }
+            println("${file.name}: package '$name' in '$module' should start with '$root'.")
+            false
+        }
     }
 
     @Test
     fun `package directive should match kotlin file location`() {
-        projectFileRoster
-            .filter { file -> expectedPackageNameOrNull(file.path) != null }
-            .assertTrue { file ->
-                val packageName = declaredPackageNameOrNull(file.text)
-                val expectedPackageName = expectedPackageNameOrNull(file.path)
-                val isValid = packageName == expectedPackageName
+        projectFileRoster.assertTrue { file ->
+            val expected = expectedPackageNameOrNull(file.path) ?: return@assertTrue true
+            val name = file.declaredPackageName()
+            if (name == expected) return@assertTrue true
 
-                if (isValid.not()) {
-                    val msg = "Name: ${file.name}. FAILED. " +
-                        "Package '$packageName' does not match file location. " +
-                        "Expected: '$expectedPackageName'."
-                    println(msg)
-                }
+            println("${file.name}: package '$name' does not match directory '$expected'.")
+            false
+        }
+    }
 
-                isValid
+    @Test
+    fun `request and response class names should be limited to network code`() {
+        val violationRoster = kotlinSourceByFile.asSequence()
+            .filterNot { (file, _) -> file.projectPath().startsWith(NETWORK_MODULE_SOURCE_ROOT) }
+            .flatMap { (file, source) ->
+                val path = file.projectPath()
+                source.collectDescendantsOfType<KtClass>()
+                    .filterNot { declaration ->
+                        declaration.isInterface() || declaration is KtEnumEntry
+                    }
+                    .filter { declaration ->
+                        NETWORK_CLASS_NAME_REGEX.matches(declaration.name.orEmpty())
+                    }
+                    .filterNot { type -> isTransportPayload(path, type) }
+                    .map { type ->
+                        val line = source.text.lineNumberAt(type.textOffset)
+                        "${path}:$line ${type.name}"
+                    }
             }
+            .sorted()
+            .toList()
+        val message = violationRoster.joinToString(
+            "\n",
+            "Reserve Request and Response class names for network code.\n",
+        )
+        assertTrue(violationRoster.isEmpty(), message)
     }
 
     @Test
     fun `module naming governance should centralize core module path and package root literals`() {
-        val file = projectFileRoster.firstOrNull { file ->
-            file.path.endsWith("ModuleNamingTest.kt")
-        } ?: error("ModuleNamingTest.kt not found in project scope")
-
         val literalRoster = listOf(
             BUILD_LOGIC_MODULE_PATH,
             APP_MODULE_PATH,
@@ -144,43 +137,34 @@ class ModuleNamingTest {
             SHARED_VIEW_MODEL_PACKAGE_ROOT,
         )
 
-        val violationRoster = literalRoster.filter { literal ->
-            file.text.split("\"$literal\"").size - 1 > 1
+        val violationRoster = governanceFileRoster.flatMap { file ->
+            literalRoster.mapNotNull { literal ->
+                val count = file.text.split("\"$literal\"").size - 1
+                if (count > 1) "${file.name}: $literal" else null
+            }
         }
-
-        if (violationRoster.isNotEmpty()) {
-            val msg = "Name: ${file.name}. FAILED. " +
-                    "Duplicate governance literals must be centralized: " +
-                    "${violationRoster.joinToString()}."
-            println(msg)
-        }
-
-        assertTrue(violationRoster.isEmpty())
+        assertTrue(violationRoster.isEmpty(), violationRoster.joinToString())
     }
 
     @Test
     fun `plugin aliases should match concern sections`() {
         val violationRoster = pluginDeclarationBySection().filter { (section, declaration) ->
             val alias = declaration.substringBefore("=").trim()
-            if (section !in PLUGIN_SECTION_ROSTER || alias.matches(LOWER_CASE_LEAF_REGEX).not()) {
+            if (section !in PLUGIN_PREFIX_BY_SECTION ||
+                alias.matches(LOWER_CASE_LEAF_REGEX).not()
+            ) {
                 return@filter true
             }
 
             val prefix = PLUGIN_PREFIX_BY_SECTION[section]
             if (prefix == null) {
-                PLUGIN_PREFIX_BY_SECTION.values.any(alias::startsWith)
+                PLUGIN_PREFIX_BY_SECTION.values.filterNotNull().any(alias::startsWith)
             } else {
                 alias.startsWith(prefix).not()
             }
         }
 
-        if (violationRoster.isNotEmpty()) {
-            val msg = "Plugin aliases do not match their concern sections: " +
-                violationRoster.joinToString()
-            println(msg)
-        }
-
-        assertTrue(violationRoster.isEmpty())
+        assertEquals(emptyList(), violationRoster)
     }
 
     @Test
@@ -189,12 +173,26 @@ class ModuleNamingTest {
             declaration.matches(PLUGIN_DECLARATION_REGEX)
         }
 
-        if (violationRoster.isNotEmpty()) {
-            println("Plugin declarations must stay on one line: ${violationRoster.joinToString()}")
-        }
-
-        assertTrue(violationRoster.isEmpty())
+        assertEquals(emptyList(), violationRoster)
     }
+
+    private fun isTransportPayload(path: String, type: KtClass): Boolean {
+        val name = type.name ?: return false
+        if (isTransportErrorPath(path).not()) return false
+
+        val packageName = type.containingKtFile.packageFqName.asString()
+        val escaped = Regex.escape(name)
+        val payload = Regex("""\b(?:val|var)\s+\w+\s*:\s*$escaped\s*=.*\b\w+Body\b""")
+        return projectFileRoster.any { file ->
+            val location = ActiveProjectSource.relativePathOrNull(file.path) ?: return@any false
+            isTransportErrorPath(location) &&
+                file.declaredPackageName() == packageName &&
+                payload.containsMatchIn(file.text)
+        }
+    }
+
+    private fun isTransportErrorPath(path: String): Boolean =
+        path.startsWith(UTIL_SOURCE_ROOT) && "/exception/" in path
 
     private fun pluginDeclarationRoster(): List<String> = pluginSectionLineRoster().filter { line ->
         line.isNotBlank() && line.startsWith("#").not()
@@ -214,38 +212,13 @@ class ModuleNamingTest {
     }
 
     private fun pluginSectionLineRoster(): List<String> {
-        val lineRoster = File(repoRoot, VERSION_CATALOG_PATH).readLines()
+        val lineRoster = repoRoot.resolve(VERSION_CATALOG_PATH).readLines()
         val pluginSectionIndex = lineRoster.indexOf(PLUGIN_SECTION_HEADER)
         if (pluginSectionIndex == -1) error("$PLUGIN_SECTION_HEADER not found")
 
         return lineRoster.drop(pluginSectionIndex + 1).takeWhile { line ->
             line.startsWith("[").not()
         }
-    }
-
-    private fun locateRepoRoot(): File = generateSequence(
-        File(System.getProperty("user.dir")).absoluteFile,
-    ) { currentDirectory ->
-        currentDirectory.parentFile
-    }.firstOrNull { currentDirectory ->
-        File(currentDirectory, "settings.gradle.kts").isFile
-    } ?: error("Cannot locate repo root from ${System.getProperty("user.dir")}")
-
-    private fun modulePathOrNull(filePath: String): ModulePath? {
-        val relativePath = File(filePath).absoluteFile.relativeTo(repoRoot).invariantSeparatorsPath
-
-        val pathSegmentRoster = relativePath.split('/')
-        if (pathSegmentRoster.isEmpty()) return null
-
-        if (pathSegmentRoster.first() == BUILD_LOGIC_MODULE_PATH) {
-            return ModulePath(BUILD_LOGIC_MODULE_PATH)
-        }
-
-        val srcIndex = pathSegmentRoster.indexOf("src")
-        if (srcIndex <= 0) return null
-
-        val moduleSegmentRoster = pathSegmentRoster.take(srcIndex)
-        return ModulePath(":" + moduleSegmentRoster.joinToString(":"))
     }
 
     private fun expectedPackageNameOrNull(filePath: String): String? {
@@ -264,34 +237,35 @@ class ModuleNamingTest {
             .joinToString(".")
     }
 
-    private fun declaredPackageNameOrNull(
-        fileText: String
-    ): String? = PACKAGE_DIRECTIVE_REGEX.find(fileText)?.groupValues?.get(1)
+    private fun KoFileDeclaration.declaredPackageName(): String? {
+        // Konsist 0.18.1 misses the package when a UTF-8 BOM precedes the directive.
+        if (text.startsWith('\uFEFF').not()) return packagee?.name
+
+        return PACKAGE_DIRECTIVE_REGEX.find(text)?.groupValues?.get(1)
+    }
 }
 
-private data class ModulePath(val value: String) {
+private class ModulePath(moduleName: String) {
 
-    private val segmentRoster = value.removePrefix(":").split(":")
+    private val segmentRoster = moduleName.split(File.separatorChar)
     private val leafName = segmentRoster.last()
+    private val value = if (moduleName == BUILD_LOGIC_MODULE_PATH) {
+        moduleName
+    } else {
+        ":" + segmentRoster.joinToString(":")
+    }
 
     fun matchesNamingFamily(): Boolean = when {
-        value == BUILD_LOGIC_MODULE_PATH -> true
+        value == BUILD_LOGIC_MODULE_PATH || value == MODEL_MODULE_PATH -> true
         value == APP_MODULE_PATH || value.startsWith(":app:") -> true
-        value == MODEL_MODULE_PATH -> true
         value == SHARED_VIEW_MODEL_MODULE_PATH -> true
-        value.startsWith(":domain:") ->
-            segmentRoster.size == 2 && leafName.matches(USE_CASE_REGEX)
-        value.startsWith(":data:") ->
-            segmentRoster.size == 2 && leafName.matches(LOWER_CASE_LEAF_REGEX)
-        value.startsWith(":core:") ->
-            segmentRoster.size == 2 && leafName.matches(CORE_REGEX)
-        value.startsWith(":infrastructure:") ->
-            segmentRoster.size == 2 && leafName.matches(LOWER_CASE_LEAF_REGEX)
-        value.startsWith(":ui:") -> segmentRoster.size == 2 && (
-                leafName.matches(FEATURE_REGEX) ||
-                        leafName == SHARED_VIEW_MODEL_NAME ||
-                        leafName.matches(WIDGET_REGEX)
-                )
+        segmentRoster.size != 2 -> false
+        value.startsWith(":domain:") -> leafName.matches(USE_CASE_REGEX)
+        value.startsWith(":data:") || value.startsWith(":infrastructure:") ->
+            leafName.matches(LOWER_CASE_LEAF_REGEX)
+        value.startsWith(":core:") -> leafName.matches(CORE_REGEX)
+        value.startsWith(":ui:") ->
+            leafName.matches(FEATURE_REGEX) || leafName.matches(WIDGET_REGEX)
         else -> false
     }
 

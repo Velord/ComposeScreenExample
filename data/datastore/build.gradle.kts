@@ -22,10 +22,6 @@ kotlin {
             // DataStore
             implementation(libs.androidx.datastore.core.okio)
         }
-
-        named("commonMain").configure {
-            kotlin.srcDir("build/generated/ksp/metadata/commonMain/kotlin")
-        }
     }
 }
 

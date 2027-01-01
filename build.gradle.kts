@@ -30,6 +30,7 @@ subprojects {
         pluginManager.apply("dev.detekt")
 
         extensions.configure<DetektExtension> {
+            source.setFrom("src")
             config.setFrom(rootProject.file("config/detekt/detekt.yml"))
             baseline.set(rootProject.file("config/detekt/baseline.xml"))
             buildUponDefaultConfig = true

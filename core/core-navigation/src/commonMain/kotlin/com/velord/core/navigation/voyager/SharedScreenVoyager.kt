@@ -27,5 +27,6 @@ sealed class SharedScreenVoyager : ScreenProvider {
         data object HintPhoneNumber : Demo()
         data object Movie : Demo()
         data object Dialog : Demo()
+        data object Account : Demo()
     }
 }

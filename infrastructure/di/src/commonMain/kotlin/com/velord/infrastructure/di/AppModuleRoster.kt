@@ -1,6 +1,6 @@
 package com.velord.infrastructure.di
 
-import com.velord.data.backend.ktor.httpModule
+import com.velord.data.backend.httpModule
 import com.velord.data.gateway.GatewayModule
 import org.koin.core.module.Module
 import org.koin.ksp.generated.module

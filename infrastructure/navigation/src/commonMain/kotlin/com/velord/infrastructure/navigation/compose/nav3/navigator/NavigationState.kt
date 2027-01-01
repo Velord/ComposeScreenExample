@@ -21,7 +21,7 @@ internal fun rememberNavigationState(
     startRoute: GraphNav3,
     topLevelRoutes: Set<GraphNav3>,
 ): NavigationState {
-    val topLevelRoute = rememberSerializable(
+    val topLevelRouteState = rememberSerializable(
         serializer = MutableStateSerializer(GraphNav3.serializer()),
     ) {
         mutableStateOf(startRoute)
@@ -29,7 +29,7 @@ internal fun rememberNavigationState(
 
     return NavigationState(
         startRoute = startRoute,
-        topLevelRoute = topLevelRoute,
+        topLevelRoute = topLevelRouteState,
         backStacks = topLevelRoutes.associateWith { key ->
             rememberNav3BackStack(key)
         },

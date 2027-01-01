@@ -34,6 +34,7 @@ internal class BottomNavigatorVanilla(
                 GraphVanilla.BottomTab.Demo.FlowSummatorDestinationVanilla
             DemoNavigationEvent.Morph -> GraphVanilla.BottomTab.Demo.MorphDemoDestinationVanilla
             DemoNavigationEvent.Horizon -> GraphVanilla.BottomTab.Demo.HorizonDemoDestinationVanilla
+            DemoNavigationEvent.Account -> GraphVanilla.BottomTab.Demo.AccountDemoDestinationVanilla
             DemoNavigationEvent.HintPhoneNumber ->
                 GraphVanilla.BottomTab.Demo.HintPhoneDestinationVanilla
             DemoNavigationEvent.Movie -> GraphVanilla.BottomTab.Demo.MovieDestinationVanilla

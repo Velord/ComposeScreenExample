@@ -1,5 +1,6 @@
 package com.velord.data.os.file
 
+import org.koin.core.annotation.Single
 import java.awt.Desktop
 import java.io.File
 
@@ -7,6 +8,7 @@ private const val APP_FOLDER_NAME = "ComposeScreenExample"
 private const val APP_PRIVATE_DIRECTORY_NAME = ".$APP_FOLDER_NAME"
 private const val MOVIES_DIRECTORY_NAME = "Movies"
 
+@Single(binds = [FileDataSource::class])
 class DesktopFileDataSource : BaseFileDataSource() {
 
     override val appFolderName: String = APP_FOLDER_NAME

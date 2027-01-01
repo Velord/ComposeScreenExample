@@ -31,7 +31,6 @@ sealed class FilterType {
         }
 
         companion object {
-
             private const val MIN_RATING = 0.0f
             private const val MAX_RATING = 10.0f
             private const val DEFAULT_START = 7f
@@ -68,7 +67,6 @@ sealed class FilterType {
         }
 
         companion object {
-
             private const val MIN_VOTE_COUNT = 0
             private const val MAX_VOTE_COUNT = 1000
             private const val DEFAULT_START = 100

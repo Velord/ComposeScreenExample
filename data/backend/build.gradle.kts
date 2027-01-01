@@ -34,10 +34,6 @@ kotlin {
             // Ktor Engine
             implementation(libs.ktor.client.okhttp)
         }
-
-        named("commonMain").configure {
-            kotlin.srcDir("build/generated/ksp/metadata/commonMain/kotlin")
-        }
     }
 }
 

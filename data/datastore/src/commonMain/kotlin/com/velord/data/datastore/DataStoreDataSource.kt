@@ -19,9 +19,7 @@ interface DataStoreDataSource {
 }
 
 @Single(binds = [DataStoreDataSource::class])
-class DataStoreDataSourceImpl(
-    private val appSetting: AppSettingDataStore,
-) : DataStoreDataSource {
+class DataStoreDataSourceImpl(private val appSetting: AppSettingDataStore) : DataStoreDataSource {
 
     private suspend fun setFirstLaunch() {
         appSetting.updateData {

@@ -23,6 +23,7 @@ import com.velord.ui.feature.movie.MovieScreen
 import com.velord.ui.feature.movie.viewModel.AllMovieVM
 import com.velord.ui.feature.movie.viewModel.FavoriteMovieVM
 import com.velord.ui.feature.movie.viewModel.MovieVM
+import com.velord.ui.feature.demo.account.AccountDemoScreen
 import org.koin.compose.viewmodel.koinViewModel
 
 private const val DEMO_GRAPH = "demo_graph"
@@ -73,6 +74,15 @@ internal fun FlowSummatorDestination(navigator: DemoNavigator) {
     FlowSummatorScreen(
         viewModel = viewModel,
         onBackClick = navigator::goBack
+    )
+}
+
+@Destination<DemoGraph>
+@Composable
+internal fun AccountDemo(navigator: DemoNavigator) {
+    AccountDemoScreen(
+        viewModel = koinViewModel(),
+        onBackClick = navigator::goBack,
     )
 }
 

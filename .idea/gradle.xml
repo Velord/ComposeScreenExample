@@ -30,13 +30,17 @@
             <option value="$PROJECT_DIR$/core/core-ui" />
             <option value="$PROJECT_DIR$/data" />
             <option value="$PROJECT_DIR$/data/appstate" />
+            <option value="$PROJECT_DIR$/data/auth" />
             <option value="$PROJECT_DIR$/data/backend" />
+            <option value="$PROJECT_DIR$/data/billing" />
             <option value="$PROJECT_DIR$/data/datastore" />
             <option value="$PROJECT_DIR$/data/db" />
             <option value="$PROJECT_DIR$/data/gateway" />
             <option value="$PROJECT_DIR$/data/localization" />
             <option value="$PROJECT_DIR$/data/os" />
             <option value="$PROJECT_DIR$/domain" />
+            <option value="$PROJECT_DIR$/domain/usecase-auth" />
+            <option value="$PROJECT_DIR$/domain/usecase-billing" />
             <option value="$PROJECT_DIR$/domain/usecase-camera" />
             <option value="$PROJECT_DIR$/domain/usecase-event" />
             <option value="$PROJECT_DIR$/domain/usecase-movie" />
@@ -52,6 +56,7 @@
             <option value="$PROJECT_DIR$/ui/feature-bottomnavigation" />
             <option value="$PROJECT_DIR$/ui/feature-camerarecording" />
             <option value="$PROJECT_DIR$/ui/feature-demo" />
+            <option value="$PROJECT_DIR$/ui/feature-demo-account" />
             <option value="$PROJECT_DIR$/ui/feature-demo-dialog" />
             <option value="$PROJECT_DIR$/ui/feature-demo-hintphonenumber" />
             <option value="$PROJECT_DIR$/ui/feature-demo-horizon" />

@@ -6,7 +6,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 enum class LanguagePreference(val languageCode: LanguageCode) {
-
     @SerialName("default")
     DEFAULT(LanguageCode("default")),
 

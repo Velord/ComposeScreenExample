@@ -30,10 +30,6 @@ kotlin {
             // AndroidX Sqlite
             implementation(libs.androidx.sqlite.bundled)
         }
-
-        named("commonMain").configure {
-            kotlin.srcDir("build/generated/ksp/metadata/commonMain/kotlin")
-        }
     }
 }
 

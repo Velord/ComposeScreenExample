@@ -1,6 +1,5 @@
 package com.velord.ui.feature.movie.model
 
-import androidx.compose.runtime.State
 import com.velord.core.resource.AppString
 import com.velord.core.resource.AppStringResource
 import com.velord.model.movie.FilterType
@@ -11,24 +10,23 @@ data class MovieFilterOptionUI(
     val name: AppStringResource
 ) {
 
-    fun getMinMaxStr(
-        sliderMinState: State<Float>,
-        sliderMaxState: State<Float>
-    ): Pair<String, String> = when(type) {
-        is FilterType.Rating ->
-            sliderMinState.value.toString() to sliderMaxState.value.toString()
-        is FilterType.VoteCount ->
-            sliderMinState.value.toInt().toString() to sliderMaxState.value.toInt().toString()
+    fun isValidRange(start: Float, end: Float): Boolean = when (type) {
+        is FilterType.Rating -> start < end
+        is FilterType.VoteCount -> start.toInt() < end.toInt()
     }
 
-    fun getRangeStr(
-        sliderRangeState: State<ClosedFloatingPointRange<Float>>,
-    ): String = when(type) {
-        is FilterType.Rating ->
-            sliderRangeState.value.toString()
-        is FilterType.VoteCount ->
-            "${sliderRangeState.value.start.toInt()}.." +
-                sliderRangeState.value.endInclusive.toInt()
+    fun getRangeStr(start: Float, end: Float): String = when (type) {
+        is FilterType.Rating -> "$start..$end"
+        is FilterType.VoteCount -> "${start.toInt()}..${end.toInt()}"
+    }
+
+    fun toDomain(start: Float, end: Float): MovieFilterOption {
+        val updated = when (type) {
+            is FilterType.Rating -> type.copy(start = start, end = end)
+            is FilterType.VoteCount -> type.copy(start = start.toInt(), end = end.toInt())
+        }
+
+        return MovieFilterOption(updated)
     }
 
     companion object {

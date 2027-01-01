@@ -23,6 +23,8 @@ import com.velord.ui.feature.camerarecording.component.videoQuality.CameraVideoQ
 import com.velord.ui.feature.camerarecording.viewModel.CameraRecordingUiAction
 import com.velord.ui.feature.camerarecording.viewModel.CameraRecordingUiState
 
+private const val LENS_CONTROLS_WIDTH_FRACTION = 0.5f
+
 @Composable
 internal fun BoxScope.CameraControlSection(
     uiState: CameraRecordingUiState,
@@ -48,25 +50,10 @@ internal fun BoxScope.CameraControlSection(
                 .padding(horizontal = 8.dp, vertical = 10.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .fillMaxWidth(0.5f),
-                contentAlignment = Alignment.Center,
-            ) {
-                Box(modifier = Modifier.align(Alignment.CenterStart)) {
-                    CameraLensSwitcher(
-                        uiState = uiState,
-                        onClick = { onAction(CameraRecordingUiAction.ChangeCameraSelector) },
-                    )
-                }
-                CameraVideoQualityChooser(
-                    uiState = uiState,
-                    onVideoQualityChange = { quality ->
-                        onAction(CameraRecordingUiAction.ChangeVideoQuality(quality))
-                    },
-                )
-            }
+            LensControlSection(
+                uiState = uiState,
+                onAction = onAction,
+            )
 
             StartStopRecordingButton(
                 uiState = uiState,
@@ -91,6 +78,32 @@ internal fun BoxScope.CameraControlSection(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun BoxScope.LensControlSection(
+    uiState: CameraRecordingUiState,
+    onAction: (CameraRecordingUiAction) -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .align(Alignment.CenterStart)
+            .fillMaxWidth(LENS_CONTROLS_WIDTH_FRACTION),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(modifier = Modifier.align(Alignment.CenterStart)) {
+            CameraLensSwitcher(
+                uiState = uiState,
+                onClick = { onAction(CameraRecordingUiAction.ChangeCameraSelector) },
+            )
+        }
+        CameraVideoQualityChooser(
+            uiState = uiState,
+            onVideoQualityChange = { quality ->
+                onAction(CameraRecordingUiAction.ChangeVideoQuality(quality))
+            },
+        )
     }
 }
 

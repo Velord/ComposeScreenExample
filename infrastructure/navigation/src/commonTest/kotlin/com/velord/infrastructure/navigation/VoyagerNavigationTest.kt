@@ -3,6 +3,7 @@ package com.velord.infrastructure.navigation
 import cafe.adriel.voyager.core.registry.ScreenRegistry
 import com.velord.core.navigation.voyager.SharedScreenVoyager
 import com.velord.infrastructure.navigation.voyager.initVoyager
+import com.velord.infrastructure.navigation.voyager.screen.AccountDemoVoyagerScreen
 import com.velord.infrastructure.navigation.voyager.screen.CameraRecordingVoyagerScreen
 import com.velord.infrastructure.navigation.voyager.screen.DemoVoyagerScreen
 import com.velord.infrastructure.navigation.voyager.screen.DialogDemoVoyagerScreen
@@ -72,6 +73,7 @@ class VoyagerNavigationTest {
             HintPhoneNumberVoyagerScreen,
             MovieVoyagerScreen,
             DialogDemoVoyagerScreen,
+            AccountDemoVoyagerScreen,
         )
         val providerRoster = DemoNavigationEvent.entries.map { event ->
             event.voyagerScreenProvider()

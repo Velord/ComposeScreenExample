@@ -33,6 +33,7 @@ internal class BottomNavigatorNav3(
                 GraphNav3.BottomTab.Demo.FlowSummatorDestinationNav3
             DemoNavigationEvent.Morph -> GraphNav3.BottomTab.Demo.MorphDemoDestinationNav3
             DemoNavigationEvent.Horizon -> GraphNav3.BottomTab.Demo.HorizonDemoDestinationNav3
+            DemoNavigationEvent.Account -> GraphNav3.BottomTab.Demo.AccountDemoDestinationNav3
             DemoNavigationEvent.HintPhoneNumber ->
                 GraphNav3.BottomTab.Demo.HintPhoneDestinationNav3
             DemoNavigationEvent.Movie -> GraphNav3.BottomTab.Demo.MovieDestinationNav3

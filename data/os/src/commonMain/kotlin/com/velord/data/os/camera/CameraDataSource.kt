@@ -1,14 +1,13 @@
 package com.velord.data.os.camera
 
 import com.velord.model.camera.CameraSessionWrapper
-import com.velord.model.camera.CameraVideoRecordingRequest
+import com.velord.model.camera.CameraVideoRecordingInput
 import com.velord.model.camera.config.CameraLens
 import com.velord.model.camera.config.CameraVideoQuality
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
-import org.koin.core.annotation.Single
 import com.kashif.cameraK.enums.CameraLens as KameraLens
 import com.kashif.cameraK.state.CameraConfiguration as KameraConfiguration
 import com.kashif.cameraK.state.CameraKStateHolder as KameraStateHolder
@@ -17,15 +16,14 @@ import com.kashif.cameraK.video.VideoQuality as KameraVideoQuality
 
 interface CameraDataSource {
     suspend fun createSession(): CameraSessionWrapper
-    fun startRecording(request: CameraVideoRecordingRequest)
+    fun startRecording(request: CameraVideoRecordingInput)
     fun stopRecording(session: CameraSessionWrapper)
     fun pauseRecording(session: CameraSessionWrapper)
     fun resumeRecording(session: CameraSessionWrapper)
-    suspend fun toggleCameraLens(request: CameraVideoRecordingRequest): Boolean
+    suspend fun toggleCameraLens(request: CameraVideoRecordingInput): Boolean
     fun releaseSession(session: CameraSessionWrapper)
 }
 
-@Single(binds = [CameraDataSource::class])
 class CameraDataSourceImpl(
     private val controllerFactory: CameraControllerFactory,
 ) : CameraDataSource {
@@ -43,7 +41,7 @@ class CameraDataSourceImpl(
         return CameraSessionWrapper(stateHolder)
     }
 
-    override fun startRecording(request: CameraVideoRecordingRequest) {
+    override fun startRecording(request: CameraVideoRecordingInput) {
         request.session.value.startRecording(
             KameraVideoConfiguration(
                 quality = request.config.quality.toKameraVideoQuality(),
@@ -66,7 +64,7 @@ class CameraDataSourceImpl(
         session.value.resumeRecording()
     }
 
-    override suspend fun toggleCameraLens(request: CameraVideoRecordingRequest): Boolean {
+    override suspend fun toggleCameraLens(request: CameraVideoRecordingInput): Boolean {
         val stateHolder = request.session.value
         if (stateHolder.uiState.value.cameraLens.toCameraLens() == request.config.lens) {
             return false

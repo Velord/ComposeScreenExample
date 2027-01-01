@@ -23,7 +23,7 @@ kotlin {
             // AndroidX
             implementation(libs.bundles.androidx.module)
             implementation(libs.bundles.androidx.credentials)
-            // Google Services
+            // Google Services Bundle
             implementation(libs.bundles.google.gms)
             // Network
             implementation(libs.bundles.network.retrofit)

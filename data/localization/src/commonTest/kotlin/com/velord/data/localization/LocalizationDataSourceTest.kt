@@ -43,7 +43,7 @@ class LocalizationDataSourceTest {
 
     @Test
     fun `all languages must have the same keys`() {
-        val invalid = localizationJson().replace("\"settings\": \"Configuración\",", "")
+        val invalid = localizationJson().replace(""""settings": "Configuración",""", "")
 
         assertFails {
             dataSource.parse(invalid)

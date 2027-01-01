@@ -27,6 +27,7 @@ kotlin {
             implementation(projects.ui.sharedviewmodel)
             // Module UI Feature
             implementation(projects.ui.featureDemo)
+            implementation(projects.ui.featureDemoAccount)
             implementation(projects.ui.featureCamerarecording)
             implementation(projects.ui.featureBottomnavigation)
             implementation(projects.ui.featureSetting)
@@ -78,7 +79,7 @@ kotlin {
             // Koin
             implementation(project.dependencies.platform(libs.koin.bom))
             implementation(libs.koin.android)
-            // Navigation Compose Destinations
+            // Navigation Compose Destinations Core
             implementation(libs.compose.destinations)
         }
 
@@ -114,6 +115,7 @@ tasks.matching { task ->
 // became target-specific. Compose Destinations is used only by Android, so its processor
 // must be registered with `kspAndroid` in the project-level dependencies block.
 dependencies {
+    // KSP
     kspAndroid(libs.compose.destinations.ksp)
 }
 

@@ -20,6 +20,7 @@ import com.velord.ui.feature.movie.MovieScreen
 import com.velord.ui.feature.movie.viewModel.AllMovieVM
 import com.velord.ui.feature.movie.viewModel.FavoriteMovieVM
 import com.velord.ui.feature.movie.viewModel.MovieVM
+import com.velord.ui.feature.demo.account.AccountDemoScreen
 import org.koin.compose.viewmodel.koinViewModel
 
 internal fun EntryProviderScope<GraphNav3>.setupDemoGraphNav3(navigator: DemoNavigator) {
@@ -57,6 +58,8 @@ internal fun EntryProviderScope<GraphNav3>.setupDemoGraphNav3(navigator: DemoNav
         )
     }
 
+    setupAccountDemoDestination(navigator)
+
     entry<GraphNav3.BottomTab.Demo.HorizonDemoDestinationNav3> {
         HorizonDemoScreen(onBackClick = navigator::goBack)
     }
@@ -86,6 +89,15 @@ internal fun EntryProviderScope<GraphNav3>.setupDemoGraphNav3(navigator: DemoNav
         DialogDemoScreen(
             viewModel = viewModel,
             onBackClick = navigator::goBack
+        )
+    }
+}
+
+private fun EntryProviderScope<GraphNav3>.setupAccountDemoDestination(navigator: DemoNavigator) {
+    entry<GraphNav3.BottomTab.Demo.AccountDemoDestinationNav3> {
+        AccountDemoScreen(
+            viewModel = koinViewModel(),
+            onBackClick = navigator::goBack,
         )
     }
 }

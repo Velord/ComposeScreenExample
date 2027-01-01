@@ -2,7 +2,6 @@ package com.velord.ui.feature.bottomnavigation.screen.component
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import com.velord.core.ui.compose.component.DesktopBackHandlerWrapper
@@ -19,11 +18,11 @@ internal actual fun PlatformBackHandler(
     content: @Composable (String) -> Unit,
 ) {
     val dispatcher = LocalDesktopBackDispatcher.current
-    val currentOnBackClick by rememberUpdatedState(onBackClick)
+    val currentOnBackClickState = rememberUpdatedState(onBackClick)
 
     DisposableEffect(dispatcher, backBehavior) {
         val handler = DesktopBackHandlerWrapper{
-            currentOnBackClick()
+            currentOnBackClickState.value()
             when (backBehavior) {
                 BottomNavigationBackBehavior.DelegateToNavigator -> false
                 else -> true

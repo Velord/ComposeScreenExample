@@ -16,7 +16,6 @@ private val APP_STRING_KEY_REGEX = Regex("[A-Za-z_][A-Za-z0-9_]*")
 private val FORMAT_PLACEHOLDER_REGEX = Regex("""%[0-9]+[$][sd]""")
 
 abstract class GenerateAppStringResourcesTask : DefaultTask() {
-
     @get:InputFile
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val localizationFile: RegularFileProperty

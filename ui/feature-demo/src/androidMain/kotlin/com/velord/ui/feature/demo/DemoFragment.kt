@@ -56,4 +56,5 @@ private fun DemoNavigationEvent.toJetpackDestinationId(): Int? = when(this) {
     DemoNavigationEvent.HintPhoneNumber -> null
     DemoNavigationEvent.Movie -> null
     DemoNavigationEvent.Dialog -> null
+    DemoNavigationEvent.Account -> null
 }

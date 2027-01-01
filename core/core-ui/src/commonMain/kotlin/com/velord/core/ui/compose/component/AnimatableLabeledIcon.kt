@@ -76,7 +76,6 @@ private fun IconWithGlow(
     scale: Float,
     color: Color,
     contentDescription: String,
-    modifier: Modifier = Modifier,
     iconSize: Dp = 64.dp,
     glowColor: Color? = null,
     animateDuration: Int = 500,
@@ -99,7 +98,7 @@ private fun IconWithGlow(
     )
 
     Box(
-        modifier = modifier.size(iconSize + 24.dp),
+        modifier = Modifier.size(iconSize + 24.dp),
         contentAlignment = Alignment.Center,
     ) {
         if (glowColor != null) {

@@ -16,7 +16,9 @@ kotlin {
             implementation(projects.core.coreResource)
             // Module Data
             implementation(projects.data.appstate)
+            implementation(projects.data.auth)
             implementation(projects.data.backend)
+            implementation(projects.data.billing)
             implementation(projects.data.datastore)
             implementation(projects.data.db)
             implementation(projects.data.localization)
@@ -31,10 +33,6 @@ kotlin {
             // Koin
             implementation(libs.koin.core)
             api(libs.koin.annotation)
-        }
-
-        named("commonMain").configure {
-            kotlin.srcDir("build/generated/ksp/metadata/commonMain/kotlin")
         }
     }
 }

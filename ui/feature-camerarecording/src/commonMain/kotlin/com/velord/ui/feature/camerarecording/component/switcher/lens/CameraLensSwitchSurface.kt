@@ -24,6 +24,9 @@ import com.velord.core.resource.stringResource
 import com.velord.core.ui.compose.icon.DoubleArrowRightIcon
 import com.velord.core.ui.compose.preview.PreviewCombined
 
+private val REAR_LENS_TINT = Color(0xFF1E1D24)
+private const val DISABLED_LENS_ALPHA = 0.55f
+
 @Composable
 internal fun CameraLensSwitchSurface(
     isFront: Boolean,
@@ -113,13 +116,13 @@ private fun lensSwitchButtonColor(
 private fun lensSwitchAlpha(isEnabled: Boolean) = if (isEnabled) {
     1f
 } else {
-    0.55f
+    DISABLED_LENS_ALPHA
 }
 
 private fun lensSwitchIconTint(isFront: Boolean): Color = if (isFront) {
     Color.White
 } else {
-    Color(0xFF1E1D24)
+    REAR_LENS_TINT
 }
 
 @PreviewCombined

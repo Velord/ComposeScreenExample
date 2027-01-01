@@ -12,6 +12,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
 import co.touchlab.kermit.Logger
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
+import com.google.accompanist.permissions.MultiplePermissionsState
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import com.google.accompanist.permissions.shouldShowRationale
@@ -55,16 +56,8 @@ fun CheckCameraAndAudioRecordPermission(
         }
     )
 
-    val cameraState = remember {
-        derivedStateOf {
-            permissionsState.permissions.firstOrNull { it.permission == Manifest.permission.CAMERA }
-        }
-    }
-    val microState = remember {
-        derivedStateOf {
-            permissionsState.permissions.firstOrNull { it.permission == Manifest.permission.RECORD_AUDIO }
-        }
-    }
+    val cameraState = permissionsState.rememberPermission(Manifest.permission.CAMERA)
+    val microState = permissionsState.rememberPermission(Manifest.permission.RECORD_AUDIO)
 
     LaunchedEffect(permissionsState) {
         log.d { "LaunchedEffect permissionsState" }
@@ -101,9 +94,22 @@ fun CheckCameraAndAudioRecordPermission(
 
         localization?.let { currentLocalization ->
             checkCamera(permissionAlreadyRequestedState, cameraState, context, currentLocalization)
-            checkAudioRecord(permissionAlreadyRequestedState, microState, context, currentLocalization)
+            checkAudioRecord(
+                permissionAlreadyRequestedState,
+                microState,
+                context,
+                currentLocalization,
+            )
         }
     }
+}
+
+@OptIn(ExperimentalPermissionsApi::class)
+@Composable
+private fun MultiplePermissionsState.rememberPermission(
+    permission: String,
+) = remember(this, permission) {
+    derivedStateOf { permissions.firstOrNull { it.permission == permission } }
 }
 
 @OptIn(ExperimentalPermissionsApi::class)

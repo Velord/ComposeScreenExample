@@ -97,6 +97,10 @@ private fun Content(
             text = "Horizon Bloom",
             onClick = { onAction(DemoUiAction.OpenHorizonClick) },
         )
+        OpenButton(
+            text = stringResource(AppString.account_billing_demo),
+            onClick = { onAction(DemoUiAction.OpenAccountClick) },
+        )
     }
 }
 

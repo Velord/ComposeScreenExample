@@ -26,26 +26,14 @@ kotlin {
         }
 
         androidMain.dependencies {
-            // Koin
-            implementation(libs.koin.core)
-            implementation(libs.koin.annotation)
             // AndroidX
             implementation(libs.androidx.lifecycle.process)
-            // Kamera
-            implementation(libs.kamera.core)
             // Firebase
             implementation(project.dependencies.platform(libs.google.firebase.bom))
             implementation(libs.google.firebase.crashlytic)
         }
 
-        desktopMain.dependencies {
-            // Koin
-            implementation(libs.koin.core)
-            implementation(libs.koin.annotation)
-            // Kamera
-            implementation(libs.kamera.core)
-        }
-
+        // Koin reads the generated expect .module extension to emit Android and Desktop actuals.
         named("commonMain").configure {
             kotlin.srcDir("build/generated/ksp/metadata/commonMain/kotlin")
         }
@@ -64,8 +52,4 @@ tasks.matching {
         it.name != "kspCommonMainKotlinMetadata"
 }.configureEach {
     dependsOn("kspCommonMainKotlinMetadata")
-}
-
-ksp {
-    arg("KOIN_CONFIG_CHECK", "false")
 }

@@ -6,5 +6,6 @@ enum class BuildEnvironment {
     Stage,
     Production;
 
+    val isDevelop: Boolean get() = this == Develop
     val isDevelopOrQa: Boolean get() = this == Develop || this == Qa
 }

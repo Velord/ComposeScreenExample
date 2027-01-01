@@ -62,3 +62,10 @@ CLAUDE.local.md
 # Desktop runtime cache
 app/desktop/cache/
 
+# Local Android cache and deployment credentials
+.android/
+*.pem
+*.p12
+*.key
+*.pfx
+service-account*.json
