@@ -1,48 +1,28 @@
 # ComposeScreenExample
 
-[GitHub repository](https://github.com/Velord/ComposeScreenExample)
+**A multi-module starter for Android and desktop apps built with Kotlin Multiplatform and Compose Multiplatform.**
 
-**Kotlin Multiplatform and Compose Multiplatform architecture and UI laboratory.**
+Share screens, ViewModels and business logic in `commonMain`. Keep platform integrations
+in `androidMain` and `desktopMain`.
 
-ComposeScreenExample develops and compares navigation engines, shared Compose UI patterns,
-platform integrations, and multiplatform boundaries in one multi-module codebase.
-
-## License and AI Usage Restrictions
-
-This repository is distributed under the [Strict No-AI Software License](LICENSE.md).
-
-Commercial and non-commercial use are permitted, subject to the license restrictions.
-
-All artificial intelligence and machine learning usage is expressly prohibited, including model training, inference, AI-assisted development, code review, dataset collection, and processing by local or cloud-based AI systems.
-
-All text and data mining rights are expressly reserved. The copyright holder expressly withholds consent to AI-related usage by hosting providers, including GitHub, Microsoft, and their affiliates.
-
-Any AI-related usage requires separate written authorization from the copyright holder.
+[Build and run](#build-and-run) · [Architecture](#architecture) · [UI demos](#ui-features) · [License](LICENSE.md) · [AI restrictions](LICENSE.md#2-prohibition-of-artificial-intelligence-usage)
 
 ## Architecture
 
-Single Activity — Multi Module — Multiple Backstack — MVVM(UiState + UiAction) —
-Clean Architecture/Redux(one app state)
+The [single-activity Android app](app/android) and [desktop app](app/desktop) share
+feature modules built with MVVM (`UiState` and `UiAction`). Each tab keeps its own
+navigation stack. [App state](data/appstate) holds state shared across features.
 
-## Account and Billing demo
-
-Open Account & Billing from Demo with Nav3, Voyager, Navigation Compose or Compose Destinations.
-The Android demo shows the Firebase session and Google Play subscription status separately.
-Signing out of Google restores the guest session. The demo can open Play subscription management.
-The host app owns checkout and entitlement decisions.
-
-For Android, configure Firebase for this app and enable anonymous and Google authentication.
-Supply the Google OAuth web client ID with `firebase.googleWebClientId` and the subscription ID
-with `play.productId` in `local.properties`. Both default to empty. Without them the demo reports
-that Google sign-in or billing is unavailable. Desktop shows the platform limitations.
-The localized labels come from the bundled English and Spanish catalog and Firebase Remote Config.
-
-See the [Auth guide](data/auth/README.md) for guest and Google sessions and the
-[Billing guide](data/billing/README.md) for Play status, checkout and purchase recovery.
+For a working example of Clean Architecture, follow a movie filter change.
+[MovieVM](ui/feature-movie/src/commonMain/kotlin/com/velord/ui/feature/movie/viewModel/MovieVM.kt)
+calls [SetMovieFilterOptionUC](domain/usecase-movie/src/commonMain/kotlin/com/velord/usecase/movie/SetMovieFilterOptionUC.kt).
+[Koin](infrastructure/di/src/commonMain/kotlin/com/velord/infrastructure/di/UseCaseModule.kt)
+connects that use case to [MovieFilterGateway](data/gateway/src/commonMain/kotlin/com/velord/data/gateway/movie/MovieFilterGateway.kt),
+which saves the selection in [DataStore](data/datastore).
 
 ## Navigation
 
-Project uses navigation libs:
+Choose a navigation library for your target platforms.
 
 * [Jetpack Navigation](https://developer.android.com/guide/navigation) **80%**
   *screens covered.* **DEPRECATED**
@@ -89,26 +69,43 @@ Dependency and tool versions live in
 [`gradle/libs.versions.toml`](gradle/libs.versions.toml). Keep version numbers out of this README so
 the version catalog remains the source of truth.
 
-## Build And Run
+## Project Documentation
 
-Requirements:
+- [Android App Module (:app:android)](app/android/README.md)
+- [Desktop App Module (:app:desktop)](app/desktop/README.md)
+- [Navigation toolkit](infrastructure/navigation/README.md)
+- [Privacy policy](PRIVACY_POLICY.md)
+- [Terms and conditions](TERMS_AND_CONDITIONS.md)
+- [Version catalog](gradle/libs.versions.toml)
 
-- A JDK matching `jvmTarget` in the version catalog.
-- An Android Studio version compatible with the configured Android Gradle Plugin.
-- An Android SDK matching `compileApi` and `compileApiMinor` in the version catalog.
+## Build and run
 
-Use the checked-in Gradle wrapper:
+Use the JDK and Android SDK versions listed in the [version catalog](gradle/libs.versions.toml)
+(`jvmTarget`, `compileApi` and `compileApiMinor`). Use an Android Studio version compatible
+with the project's Android Gradle Plugin.
 
 ```powershell
 git clone https://github.com/Velord/ComposeScreenExample.git
 cd ComposeScreenExample
+```
 
-# Build Android App (Develop Debug)
-.\gradlew.bat :app:android:assembleDevelopDebug
+**Run the desktop app**
 
-# Run Desktop App (Develop Debug)
+```powershell
 .\gradlew.bat :app:desktop:runDevelopDebug
 ```
+
+**Build the Android app**
+
+Place your Firebase `google-services.json` in `app/android/`. For the Develop build,
+the file must include a client for `com.velord.composescreenexample.develop`.
+
+```powershell
+.\gradlew.bat :app:android:assembleDevelopDebug
+```
+
+<details>
+<summary>Build variants and project checks</summary>
 
 Available environments are `develop`, `qa`, `stage`, and `production`. Build types are `debug` and
 `release`.
@@ -116,7 +113,7 @@ Available environments are `develop`, `qa`, `stage`, and `production`. Build typ
 BuildKonfig generates one configuration for each Gradle invocation. Build different environment
 and build-type combinations in separate invocations.
 
-Common project checks:
+**Run project checks**
 
 ```powershell
 .\gradlew.bat :infrastructure:konsist:test
@@ -126,14 +123,7 @@ Common project checks:
 Individual KMP modules expose focused tasks such as `allTests`, `compileAndroidMain`, and
 `compileKotlinDesktop`.
 
-## Project Documentation
-
-- [Android App Module (:app:android)](app/android/README.md)
-- [Desktop App Module (:app:desktop)](app/desktop/README.md)
-- [Navigation toolkit](infrastructure/navigation/README.md)
-- [Privacy policy](PRIVACY_POLICY.md)
-- [Terms and conditions](TERMS_AND_CONDITIONS.md)
-- [Version catalog](gradle/libs.versions.toml)
+</details>
 
 ## UI Features
 
